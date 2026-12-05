@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Day-1 mock RTP and Control Audit Card examples covering P0, P1, P2, and Accept/NONE.",
+  "rtp": [
+    {
+      "risk_id": "RSK-01",
+      "decision": "Mitigate",
+      "iso_27001_controls": ["A.8.26", "A.8.28"],
+      "cis_v8_controls": ["16.11", "16.12"],
+      "implementation_actions": "Enforce per-object RBAC/ABAC checks on every API route; replace raw SQL with parameterized queries; enable WAF + automated DAST in CI.",
+      "owner_role": "Lead Backend / AppSec",
+      "priority": "P0",
+      "horizon": "0-14 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 4,
+      "residual_score": 4,
+      "residual_rating": "MEDIUM",
+      "requires_ciso_signoff": true
+    },
+    {
+      "risk_id": "RSK-03",
+      "decision": "Mitigate + Transfer",
+      "iso_27001_controls": ["A.8.13", "A.8.22"],
+      "cis_v8_controls": ["11.2", "11.4", "12.2"],
+      "implementation_actions": "Segment production vs. admin VLANs; deploy immutable/WORM off-site backups (3-2-1-1-0 rule); run quarterly restore drills; evaluate cyber insurance transfer.",
+      "owner_role": "Infra & SRE Lead",
+      "priority": "P0",
+      "horizon": "0-21 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 4,
+      "residual_score": 4,
+      "residual_rating": "MEDIUM",
+      "requires_ciso_signoff": true
+    },
+    {
+      "risk_id": "RSK-04",
+      "decision": "Mitigate",
+      "iso_27001_controls": ["A.8.24", "A.8.12"],
+      "cis_v8_controls": ["3.6", "3.11"],
+      "implementation_actions": "Block public bucket ACLs via Cloud SCP/policy; apply envelope encryption with KMS CMK for PII tables; run weekly CSPM posture checks.",
+      "owner_role": "Cloud Security Eng",
+      "priority": "P1",
+      "horizon": "30 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 3,
+      "residual_score": 3,
+      "residual_rating": "LOW",
+      "requires_ciso_signoff": false
+    },
+    {
+      "risk_id": "RSK-06",
+      "decision": "Mitigate",
+      "iso_27001_controls": ["A.8.15", "A.5.24"],
+      "cis_v8_controls": ["8.2", "17.1"],
+      "implementation_actions": "Centralize auth, API, and DB audit logs into SIEM with 90-day hot / 1-yr cold retention; configure brute-force/exfil alerts and IR runbook.",
+      "owner_role": "SOC / GRC Lead",
+      "priority": "P2",
+      "horizon": "60 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 2,
+      "residual_score": 2,
+      "residual_rating": "LOW",
+      "requires_ciso_signoff": false
+    },
+    {
+      "risk_id": "RSK-07",
+      "decision": "Accept",
+      "iso_27001_controls": [],
+      "cis_v8_controls": [],
+      "implementation_actions": "Risk score is within appetite threshold (<= 5); maintain current controls and review quarterly.",
+      "owner_role": "System Owner",
+      "priority": "NONE",
+      "horizon": "Ongoing (Quarterly Review)",
+      "target_maturity": 2,
+      "residual_likelihood": 1,
+      "residual_impact": 3,
+      "residual_score": 3,
+      "residual_rating": "LOW",
+      "requires_ciso_signoff": false
+    }
+  ],
+  "audit_cards": [
+    {
+      "card_id": "CARD-01",
+      "risk_id": "RSK-01",
+      "title": "Application Security & Object-Level Authorization",
+      "priority": "P0",
+      "mandatory": true,
+      "iso_27001_controls": ["A.8.26 (Application security requirements)", "A.8.28 (Secure coding)"],
+      "cis_v8_controls": ["16.11", "16.12"],
+      "target_assets": ["Customer REST API", "Web Portal"],
+      "engineering_steps": [
+        "Add centralized authorization middleware verifying resource.owner_id == token.sub on all GET/PUT/DELETE endpoints.",
+        "Enforce strict Pydantic/schema input validation and parameterized ORM queries.",
+        "Integrate Semgrep (SAST) + OWASP ZAP (DAST) in CI blocking Critical/High merges."
+      ],
+      "verification_checklist": [
+        "Unit/integration test report proving cross-tenant IDOR requests return HTTP 403.",
+        "CI pipeline log showing zero unresolved Critical/High SAST/DAST findings.",
+        "WAF OWASP Core Rule Set active-blocking configuration export."
+      ],
+      "kpis_kris": [
+        "100% of API endpoints covered by automated authorization tests",
+        "0 Critical/High OWASP API findings open > 7 days"
+      ],
+      "narrative_enriched": false
+    },
+    {
+      "card_id": "CARD-03",
+      "risk_id": "RSK-03",
+      "title": "Network Segmentation & Immutable Offline Backups",
+      "priority": "P0",
+      "mandatory": true,
+      "iso_27001_controls": ["A.8.13 (Information backup)", "A.8.22 (Segregation of networks)"],
+      "cis_v8_controls": ["11.2", "11.4", "12.2"],
+      "target_assets": ["App Servers", "Backup Storage"],
+      "engineering_steps": [
+        "Isolate backup repositories in a separate account/VLAN with WORM object-lock enabled.",
+        "Enforce strict firewall ACLs blocking lateral SMB/RDP/SSH movement between zones.",
+        "Automate scheduled backup integrity verification and quarterly bare-metal restore tests."
+      ],
+      "verification_checklist": [
+        "Cloud object-lock / WORM retention policy configuration export.",
+        "Latest quarterly restore drill report proving recovery within target RTO.",
+        "Firewall rule review showing production and backup management planes separated."
+      ],
+      "kpis_kris": [
+        "100% critical assets covered by immutable backups (3-2-1-1-0)",
+        "Quarterly restore test pass rate = 100% within RTO"
+      ],
+      "narrative_enriched": false
+    },
+    {
+      "card_id": "CARD-04",
+      "risk_id": "RSK-04",
+      "title": "Cloud Storage Hardening & Strong Data Encryption",
+      "priority": "P1",
+      "mandatory": true,
+      "iso_27001_controls": ["A.8.24 (Use of cryptography)", "A.8.12 (Data leakage prevention)"],
+      "cis_v8_controls": ["3.6", "3.11"],
+      "target_assets": ["Object Bucket", "Cloud PostgreSQL"],
+      "engineering_steps": [
+        "Enable account-wide Block Public Access on all object storage buckets.",
+        "Configure KMS customer-managed keys (CMK) with automatic annual rotation for sensitive DB columns and buckets.",
+        "Deploy automated CSPM scanning (e.g., Prowler/ScoutSuite) alerting on overly permissive IAM policies."
+      ],
+      "verification_checklist": [
+        "Cloud policy export confirming Block Public Access enabled with 0 public buckets.",
+        "KMS key rotation status report and DB encryption-at-rest configuration.",
+        "Weekly CSPM compliance report showing 0 Critical storage misconfigurations."
+      ],
+      "kpis_kris": [
+        "0 publicly exposed sensitive storage buckets",
+        "100% of PII/PHI data stores encrypted with managed keys and TLS 1.2+"
+      ],
+      "narrative_enriched": false
+    },
+    {
+      "card_id": "CARD-06",
+      "risk_id": "RSK-06",
+      "title": "Centralized Security Logging, SIEM & Incident Response",
+      "priority": "P2",
+      "mandatory": true,
+      "iso_27001_controls": ["A.8.15 (Logging)", "A.5.24 (Information security incident management planning and preparation)"],
+      "cis_v8_controls": ["8.2", "17.1"],
+      "target_assets": ["SIEM", "IR Process"],
+      "engineering_steps": [
+        "Ship structured JSON logs (auth, API, DB, IAM changes) to a centralized SIEM.",
+        "Configure retention policies (90-day hot search, 365-day immutable cold archive).",
+        "Create automated alert rules for brute-force, impossible travel, and bulk data export + documented IR playbooks."
+      ],
+      "verification_checklist": [
+        "SIEM ingestion dashboard confirming logs received from all critical assets.",
+        "Log retention configuration screenshot/export meeting 90d/365d policy.",
+        "Signed Incident Response runbook and tabletop exercise summary."
+      ],
+      "kpis_kris": [
+        "100% of critical assets streaming audit logs to SIEM",
+        "Mean Time to Detect (MTTD) high-severity alerts < 15 minutes"
+      ],
+      "narrative_enriched": false
+    }
+  ]
+}
