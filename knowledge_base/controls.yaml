@@ -1,0 +1,163 @@
+schema_version: "1.0.0"
+standard_references:
+  - "ISO/IEC 27001:2022 Annex A"
+  - "CIS Controls v8"
+
+controls:
+  - control_id: "CTL-01"
+    control_family: "WAF_API"
+    title: "Application Security & Object-Level Authorization"
+    owner_role: "Lead Backend / AppSec"
+    target_maturity: 3
+    iso_27001_controls:
+      - "A.8.26 (Application security requirements)"
+      - "A.8.28 (Secure coding)"
+    cis_v8_controls:
+      - "16.11 (Leverage Vetted Modules or Services for Application Security Components)"
+      - "16.12 (Implement Code-Level Security Checks)"
+    implementation_actions: >-
+      Enforce per-object RBAC/ABAC checks on every API route; replace raw SQL
+      with parameterized queries; enable WAF + automated DAST in CI.
+    engineering_steps:
+      - "Add centralized authorization middleware verifying resource.owner_id == token.sub on all GET/PUT/DELETE endpoints."
+      - "Enforce strict Pydantic/schema input validation and parameterized ORM queries."
+      - "Integrate Semgrep (SAST) + OWASP ZAP (DAST) in CI blocking Critical/High merges."
+    verification_checklist:
+      - "Unit/integration test report proving cross-tenant IDOR requests return HTTP 403."
+      - "CI pipeline log showing zero unresolved Critical/High SAST/DAST findings."
+      - "WAF OWASP Core Rule Set active-blocking configuration export."
+    kpis_kris:
+      - "100% of API endpoints covered by automated authorization tests"
+      - "0 Critical/High OWASP API findings open > 7 days"
+
+  - control_id: "CTL-02"
+    control_family: "IAM_MFA"
+    title: "Privileged Access & Phishing-Resistant MFA"
+    owner_role: "IAM / Cloud Ops Lead"
+    target_maturity: 3
+    iso_27001_controls:
+      - "A.8.5 (Secure authentication)"
+      - "A.8.2 (Privileged access rights)"
+    cis_v8_controls:
+      - "6.3 (Require MFA for Externally-Exposed Applications)"
+      - "6.5 (Require MFA for Administrative Access)"
+    implementation_actions: >-
+      Enforce phishing-resistant MFA (FIDO2/WebAuthn or TOTP) for 100% of
+      admin/SSH accounts; restrict admin portal to VPN/Zero-Trust IP allowlist.
+    engineering_steps:
+      - "Enable mandatory MFA conditional access policy in IdP for all admin and remote roles."
+      - "Disable legacy basic auth and enforce short-lived tokens (15m access / rotating refresh)."
+      - "Place Admin Console behind VPN/Zero-Trust gateway with rate-limiting and lockout."
+    verification_checklist:
+      - "IdP conditional-access policy JSON/screenshot showing MFA enforced with 0 exemptions."
+      - "Privileged account inventory listing showing 100% enrollment status."
+      - "Pen-test or auth log confirming legacy/non-MFA logins are rejected."
+    kpis_kris:
+      - "100% privileged accounts MFA-enforced (Target: 100%)"
+      - "Mean failed-login lockout response < 1 minute"
+
+  - control_id: "CTL-03"
+    control_family: "BACKUP_IMMUTABLE"
+    title: "Network Segmentation & Immutable Offline Backups"
+    owner_role: "Infra & SRE Lead"
+    target_maturity: 3
+    iso_27001_controls:
+      - "A.8.13 (Information backup)"
+      - "A.8.22 (Segregation of networks)"
+    cis_v8_controls:
+      - "11.2 (Perform Automated Backups)"
+      - "11.4 (Establish and Maintain an Isolated Instance of Recovery Data)"
+      - "12.2 (Establish and Maintain a Secure Network Architecture)"
+    implementation_actions: >-
+      Segment production vs. admin VLANs; deploy immutable/WORM off-site
+      backups (3-2-1-1-0 rule); run quarterly restore drills; evaluate cyber
+      insurance transfer.
+    engineering_steps:
+      - "Isolate backup repositories in a separate account/VLAN with WORM object-lock enabled."
+      - "Enforce strict firewall ACLs blocking lateral SMB/RDP/SSH movement between zones."
+      - "Automate scheduled backup integrity verification and quarterly bare-metal restore tests."
+    verification_checklist:
+      - "Cloud object-lock / WORM retention policy configuration export."
+      - "Latest quarterly restore drill report proving recovery within target RTO."
+      - "Firewall rule review showing production and backup management planes separated."
+    kpis_kris:
+      - "100% critical assets covered by immutable backups (3-2-1-1-0)"
+      - "Quarterly restore test pass rate = 100% within RTO"
+
+  - control_id: "CTL-04"
+    control_family: "ENCRYPTION"
+    title: "Cloud Storage Hardening & Strong Data Encryption"
+    owner_role: "Cloud Security Eng"
+    target_maturity: 3
+    iso_27001_controls:
+      - "A.8.24 (Use of cryptography)"
+      - "A.8.12 (Data leakage prevention)"
+    cis_v8_controls:
+      - "3.6 (Encrypt Data on End-User Devices / Storage)"
+      - "3.11 (Encrypt Sensitive Data at Rest)"
+    implementation_actions: >-
+      Block public bucket ACLs via Cloud SCP/policy; apply envelope encryption
+      with KMS CMK for PII tables; run weekly CSPM posture checks.
+    engineering_steps:
+      - "Enable account-wide Block Public Access on all object storage buckets."
+      - "Configure KMS customer-managed keys (CMK) with automatic annual rotation for sensitive DB columns and buckets."
+      - "Deploy automated CSPM scanning (e.g., Prowler/ScoutSuite) alerting on overly permissive IAM policies."
+    verification_checklist:
+      - "Cloud policy export confirming Block Public Access enabled with 0 public buckets."
+      - "KMS key rotation status report and DB encryption-at-rest configuration."
+      - "Weekly CSPM compliance report showing 0 Critical storage misconfigurations."
+    kpis_kris:
+      - "0 publicly exposed sensitive storage buckets"
+      - "100% of PII/PHI data stores encrypted with managed keys and TLS 1.2+"
+
+  - control_id: "CTL-05"
+    control_family: "SDLC_CI"
+    title: "CI/CD Supply Chain Security & Secrets Management"
+    owner_role: "DevSecOps Lead"
+    target_maturity: 3
+    iso_27001_controls:
+      - "A.8.25 (Secure development life cycle)"
+      - "A.8.29 (Security testing in development and acceptance)"
+    cis_v8_controls:
+      - "16.4 (Establish and Manage an Inventory of Third-Party Software Components)"
+      - "16.7 (Use Standard Hardening Configuration Templates for Application Infrastructure)"
+    implementation_actions: >-
+      Add pre-commit & CI secret scanning (Gitleaks), SCA dependency lock/CVSS
+      gate, and migrate hardcoded secrets to managed Vault/KMS.
+    engineering_steps:
+      - "Enable pre-commit and CI Gitleaks/TruffleHog scans blocking commits with secrets."
+      - "Enforce pinned dependency lockfiles and automated SCA vulnerability gates (e.g., Dependabot/Trivy)."
+      - "Migrate all API tokens and DB credentials into a secrets manager (Vault / Cloud Secrets Manager)."
+    verification_checklist:
+      - "CI workflow file showing mandatory secret scan and SCA gate on every PR."
+      - "Zero active hardcoded secrets found in repository history scan."
+      - "Secrets manager audit log confirming runtime secret injection."
+    kpis_kris:
+      - "0 hardcoded secrets merged to protected branches"
+      - "100% of Critical CVEs in dependencies remediated within 7 days"
+
+  - control_id: "CTL-06"
+    control_family: "LOGGING_SIEM"
+    title: "Centralized Security Logging, SIEM & Incident Response"
+    owner_role: "SOC / GRC Lead"
+    target_maturity: 3
+    iso_27001_controls:
+      - "A.8.15 (Logging)"
+      - "A.5.24 (Information security incident management planning and preparation)"
+    cis_v8_controls:
+      - "8.2 (Collect Audit Logs)"
+      - "17.1 (Designate Personnel to Manage Incident Handling)"
+    implementation_actions: >-
+      Centralize auth, API, and DB audit logs into SIEM with 90-day hot / 1-yr
+      cold retention; configure brute-force/exfil alerts and IR runbook.
+    engineering_steps:
+      - "Ship structured JSON logs (auth, API, DB, IAM changes) to a centralized SIEM."
+      - "Configure retention policies (90-day hot search, 365-day immutable cold archive)."
+      - "Create automated alert rules for brute-force, impossible travel, and bulk data export + documented IR playbooks."
+    verification_checklist:
+      - "SIEM ingestion dashboard confirming logs received from all critical assets."
+      - "Log retention configuration screenshot/export meeting 90d/365d policy."
+      - "Signed Incident Response runbook and tabletop exercise summary."
+    kpis_kris:
+      - "100% of critical assets streaming audit logs to SIEM"
+      - "Mean Time to Detect (MTTD) high-severity alerts < 15 minutes"
