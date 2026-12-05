@@ -1,0 +1,820 @@
+{
+  "schema_version": "1.0.0",
+  "assessment_id": "ASM-MOCK-001",
+  "created_at": "2026-12-05T00:00:00Z",
+  "organization_context": {
+    "name": "Hybrid SaaS & Billing Platform",
+    "sector": "SaaS / E-Commerce",
+    "compliance_targets": [
+      "ISO27001",
+      "GDPR"
+    ],
+    "risk_appetite_threshold": 6
+  },
+  "summary": {
+    "total_risks": 6,
+    "critical_count": 3,
+    "high_count": 2,
+    "medium_count": 1,
+    "low_count": 0,
+    "above_appetite_count": 6,
+    "post_treatment_above_appetite_count": 0
+  },
+  "system_graph": {
+    "nodes": [
+      {
+        "id": "Internet_Users",
+        "label": "Internet Users",
+        "kind": "external_actor",
+        "asset_type": null,
+        "trust_zone": "external",
+        "exposure": null,
+        "cia_max": null
+      },
+      {
+        "id": "AST-01",
+        "label": "Customer REST API & Web Portal",
+        "kind": "asset",
+        "asset_type": "web_api",
+        "trust_zone": "dmz",
+        "exposure": "internet",
+        "cia_max": 4
+      },
+      {
+        "id": "AST-02",
+        "label": "Admin Console & Cloud IdP (Internet-Facing IdP)",
+        "kind": "asset",
+        "asset_type": "iam",
+        "trust_zone": "dmz",
+        "exposure": "internet",
+        "cia_max": 4
+      },
+      {
+        "id": "AST-03",
+        "label": "App Servers & Backup Storage",
+        "kind": "asset",
+        "asset_type": "app_server",
+        "trust_zone": "partner",
+        "exposure": "partner_vpn",
+        "cia_max": 4
+      },
+      {
+        "id": "AST-04",
+        "label": "Object Bucket & Cloud PostgreSQL",
+        "kind": "asset",
+        "asset_type": "database",
+        "trust_zone": "internal",
+        "exposure": "internal",
+        "cia_max": 3
+      },
+      {
+        "id": "AST-05",
+        "label": "Git Repo & Build Pipeline",
+        "kind": "asset",
+        "asset_type": "cicd",
+        "trust_zone": "partner",
+        "exposure": "partner_vpn",
+        "cia_max": 3
+      },
+      {
+        "id": "AST-06",
+        "label": "SIEM & IR Logging Pipeline",
+        "kind": "asset",
+        "asset_type": "app_server",
+        "trust_zone": "internal",
+        "exposure": "internal",
+        "cia_max": 2
+      }
+    ],
+    "edges": [
+      {
+        "src": "Internet_Users",
+        "dst": "AST-01",
+        "protocol": "HTTPS",
+        "auth": "JWT",
+        "data_class": "PII / Financial",
+        "crosses_trust_boundary": true
+      },
+      {
+        "src": "Internet_Users",
+        "dst": "AST-02",
+        "protocol": "HTTPS",
+        "auth": "Password",
+        "data_class": "Credentials / Admin Session",
+        "crosses_trust_boundary": true
+      },
+      {
+        "src": "AST-01",
+        "dst": "AST-03",
+        "protocol": "HTTPS",
+        "auth": "mTLS",
+        "data_class": "PII / Billing",
+        "crosses_trust_boundary": true
+      },
+      {
+        "src": "AST-03",
+        "dst": "AST-04",
+        "protocol": "PostgreSQL / S3",
+        "auth": "IAM Role",
+        "data_class": "PII Reports",
+        "crosses_trust_boundary": true
+      },
+      {
+        "src": "AST-05",
+        "dst": "AST-03",
+        "protocol": "SSH / Webhook",
+        "auth": "API Token",
+        "data_class": "Deployment Artifacts",
+        "crosses_trust_boundary": false
+      },
+      {
+        "src": "AST-03",
+        "dst": "AST-06",
+        "protocol": "Syslog / HTTPS",
+        "auth": "Token",
+        "data_class": "Security Telemetry",
+        "crosses_trust_boundary": true
+      }
+    ],
+    "trust_zones": {
+      "external": [
+        "Internet_Users"
+      ],
+      "dmz": [
+        "AST-01",
+        "AST-02"
+      ],
+      "partner": [
+        "AST-03",
+        "AST-05"
+      ],
+      "internal": [
+        "AST-04",
+        "AST-06"
+      ]
+    }
+  },
+  "risk_evaluation": [
+    {
+      "risk_id": "RSK-01",
+      "layer": "Web / API",
+      "target_asset_ids": [
+        "AST-01"
+      ],
+      "target_asset_label": "Customer REST API & Portal",
+      "threat_id": "THR-01",
+      "threat_title": "Broken Object Level Auth (BOLA/IDOR) & Injection",
+      "scenario_description": "Attacker manipulates object IDs or payloads to exfiltrate other customers' PII directly from API endpoints.",
+      "taxonomy_refs": [
+        "OWASP API1",
+        "OWASP A03",
+        "ATT&CK T1190"
+      ],
+      "control_family": "WAF_API",
+      "existing_control_summary": "Basic gateway only; no SAST/DAST (Maturity: 1)",
+      "control_maturity": 1,
+      "cia_impact": {
+        "C": 4,
+        "I": 4,
+        "A": 2
+      },
+      "impact": 4,
+      "base_likelihood": 4,
+      "likelihood": 4,
+      "score": 16,
+      "rating": "CRITICAL",
+      "exceeds_appetite": true
+    },
+    {
+      "risk_id": "RSK-02",
+      "layer": "IAM / Admin",
+      "target_asset_ids": [
+        "AST-02"
+      ],
+      "target_asset_label": "Admin Console & Internet-Facing IdP",
+      "threat_id": "THR-02",
+      "threat_title": "Credential Stuffing / Phishing Compromise",
+      "scenario_description": "Threat actor uses leaked credentials or targeted phishing against admin accounts lacking MFA on the internet-facing IdP to hijack privileged roles.",
+      "taxonomy_refs": [
+        "ATT&CK T1078",
+        "ATT&CK T1566"
+      ],
+      "control_family": "IAM_MFA",
+      "existing_control_summary": "Password policy only; no MFA on admins (Maturity: 0)",
+      "control_maturity": 0,
+      "cia_impact": {
+        "C": 4,
+        "I": 4,
+        "A": 4
+      },
+      "impact": 4,
+      "base_likelihood": 4,
+      "likelihood": 4,
+      "score": 16,
+      "rating": "CRITICAL",
+      "exceeds_appetite": true
+    },
+    {
+      "risk_id": "RSK-03",
+      "layer": "Infra / Data",
+      "target_asset_ids": [
+        "AST-03"
+      ],
+      "target_asset_label": "App Servers & Backup Storage",
+      "threat_id": "THR-03",
+      "threat_title": "Ransomware Lateral Movement & Backup Encryption",
+      "scenario_description": "Attacker pivots from compromised endpoint to encrypt production VMs and online-mounted backups.",
+      "taxonomy_refs": [
+        "ATT&CK T1486",
+        "ATT&CK T1490"
+      ],
+      "control_family": "BACKUP_IMMUTABLE",
+      "existing_control_summary": "Daily snapshots, same network zone (Maturity: 1)",
+      "control_maturity": 1,
+      "cia_impact": {
+        "C": 3,
+        "I": 4,
+        "A": 4
+      },
+      "impact": 4,
+      "base_likelihood": 3,
+      "likelihood": 3,
+      "score": 12,
+      "rating": "CRITICAL",
+      "exceeds_appetite": true
+    },
+    {
+      "risk_id": "RSK-04",
+      "layer": "Cloud / Data",
+      "target_asset_ids": [
+        "AST-04"
+      ],
+      "target_asset_label": "Object Bucket & Cloud PostgreSQL",
+      "threat_id": "THR-04",
+      "threat_title": "Misconfigured Storage & Weak Data Protection",
+      "scenario_description": "Over-permissive IAM bucket policy or missing column/field encryption exposes exported PII reports.",
+      "taxonomy_refs": [
+        "OWASP A05",
+        "ATT&CK T1530"
+      ],
+      "control_family": "ENCRYPTION",
+      "existing_control_summary": "TLS enabled; default disk encryption only (Maturity: 2)",
+      "control_maturity": 2,
+      "cia_impact": {
+        "C": 3,
+        "I": 2,
+        "A": 1
+      },
+      "impact": 3,
+      "base_likelihood": 4,
+      "likelihood": 3,
+      "score": 9,
+      "rating": "HIGH",
+      "exceeds_appetite": true
+    },
+    {
+      "risk_id": "RSK-05",
+      "layer": "CI/CD & Code",
+      "target_asset_ids": [
+        "AST-05"
+      ],
+      "target_asset_label": "Git Repo & Build Pipeline",
+      "threat_id": "THR-05",
+      "threat_title": "Supply Chain / Hardcoded Secrets Leak",
+      "scenario_description": "Vulnerable third-party library or leaked API token in repo allows unauthorized code tampering or cloud access.",
+      "taxonomy_refs": [
+        "OWASP A06",
+        "OWASP A08",
+        "ATT&CK T1195"
+      ],
+      "control_family": "SDLC_CI",
+      "existing_control_summary": "Manual code review; no SCA/secret scan (Maturity: 1)",
+      "control_maturity": 1,
+      "cia_impact": {
+        "C": 3,
+        "I": 3,
+        "A": 2
+      },
+      "impact": 3,
+      "base_likelihood": 3,
+      "likelihood": 3,
+      "score": 9,
+      "rating": "HIGH",
+      "exceeds_appetite": true
+    },
+    {
+      "risk_id": "RSK-06",
+      "layer": "Process / Ops",
+      "target_asset_ids": [
+        "AST-06"
+      ],
+      "target_asset_label": "SIEM & IR Process",
+      "threat_id": "THR-06",
+      "threat_title": "Blind Detection & Delayed Containment",
+      "scenario_description": "Decentralized logs with 7-day retention prevent reconstructing intrusions and delay incident response past SLA.",
+      "taxonomy_refs": [
+        "OWASP A09",
+        "ATT&CK T1562"
+      ],
+      "control_family": "LOGGING_SIEM",
+      "existing_control_summary": "Local app logs only; ad-hoc IR doc (Maturity: 1)",
+      "control_maturity": 1,
+      "cia_impact": {
+        "C": 2,
+        "I": 2,
+        "A": 2
+      },
+      "impact": 2,
+      "base_likelihood": 3,
+      "likelihood": 3,
+      "score": 6,
+      "rating": "MEDIUM",
+      "exceeds_appetite": true
+    }
+  ],
+  "heatmap": {
+    "cells": [
+      {
+        "likelihood": 1,
+        "impact": 1,
+        "score": 1,
+        "rating": "LOW",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 1,
+        "impact": 2,
+        "score": 2,
+        "rating": "LOW",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 1,
+        "impact": 3,
+        "score": 3,
+        "rating": "LOW",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 1,
+        "impact": 4,
+        "score": 4,
+        "rating": "MEDIUM",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 2,
+        "impact": 1,
+        "score": 2,
+        "rating": "LOW",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 2,
+        "impact": 2,
+        "score": 4,
+        "rating": "MEDIUM",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 2,
+        "impact": 3,
+        "score": 6,
+        "rating": "MEDIUM",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 2,
+        "impact": 4,
+        "score": 8,
+        "rating": "HIGH",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 3,
+        "impact": 1,
+        "score": 3,
+        "rating": "LOW",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 3,
+        "impact": 2,
+        "score": 6,
+        "rating": "MEDIUM",
+        "count": 1,
+        "risk_ids": [
+          "RSK-06"
+        ]
+      },
+      {
+        "likelihood": 3,
+        "impact": 3,
+        "score": 9,
+        "rating": "HIGH",
+        "count": 2,
+        "risk_ids": [
+          "RSK-04",
+          "RSK-05"
+        ]
+      },
+      {
+        "likelihood": 3,
+        "impact": 4,
+        "score": 12,
+        "rating": "CRITICAL",
+        "count": 1,
+        "risk_ids": [
+          "RSK-03"
+        ]
+      },
+      {
+        "likelihood": 4,
+        "impact": 1,
+        "score": 4,
+        "rating": "MEDIUM",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 4,
+        "impact": 2,
+        "score": 8,
+        "rating": "HIGH",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 4,
+        "impact": 3,
+        "score": 12,
+        "rating": "CRITICAL",
+        "count": 0,
+        "risk_ids": []
+      },
+      {
+        "likelihood": 4,
+        "impact": 4,
+        "score": 16,
+        "rating": "CRITICAL",
+        "count": 2,
+        "risk_ids": [
+          "RSK-01",
+          "RSK-02"
+        ]
+      }
+    ]
+  },
+  "rtp": [
+    {
+      "risk_id": "RSK-01",
+      "decision": "Mitigate",
+      "iso_27001_controls": [
+        "A.8.26",
+        "A.8.28"
+      ],
+      "cis_v8_controls": [
+        "16.11",
+        "16.12"
+      ],
+      "implementation_actions": "Enforce per-object RBAC/ABAC checks on every API route; replace raw SQL with parameterized queries; enable WAF + automated DAST in CI.",
+      "owner_role": "Lead Backend / AppSec",
+      "priority": "P0",
+      "horizon": "0-14 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 4,
+      "residual_score": 4,
+      "residual_rating": "MEDIUM",
+      "requires_ciso_signoff": true
+    },
+    {
+      "risk_id": "RSK-02",
+      "decision": "Mitigate",
+      "iso_27001_controls": [
+        "A.8.5",
+        "A.8.2"
+      ],
+      "cis_v8_controls": [
+        "6.3",
+        "6.5"
+      ],
+      "implementation_actions": "Enforce phishing-resistant MFA (FIDO2/WebAuthn or TOTP) for 100% of admin/SSH accounts; restrict admin portal to VPN/Zero-Trust IP allowlist.",
+      "owner_role": "IAM / Cloud Ops Lead",
+      "priority": "P0",
+      "horizon": "0-7 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 4,
+      "residual_score": 4,
+      "residual_rating": "MEDIUM",
+      "requires_ciso_signoff": true
+    },
+    {
+      "risk_id": "RSK-03",
+      "decision": "Mitigate + Transfer",
+      "iso_27001_controls": [
+        "A.8.13",
+        "A.8.22"
+      ],
+      "cis_v8_controls": [
+        "11.2",
+        "11.4",
+        "12.2"
+      ],
+      "implementation_actions": "Segment prod vs. admin VLANs; deploy immutable/WORM off-site backups (3-2-1-1-0 rule); run quarterly restore drill; evaluate cyber insurance transfer.",
+      "owner_role": "Infra & SRE Lead",
+      "priority": "P0",
+      "horizon": "0-21 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 4,
+      "residual_score": 4,
+      "residual_rating": "MEDIUM",
+      "requires_ciso_signoff": true
+    },
+    {
+      "risk_id": "RSK-04",
+      "decision": "Mitigate",
+      "iso_27001_controls": [
+        "A.8.24",
+        "A.8.12"
+      ],
+      "cis_v8_controls": [
+        "3.6",
+        "3.11"
+      ],
+      "implementation_actions": "Block public bucket ACLs via Cloud SCP/policy; apply envelope encryption with KMS CMK for PII tables; run weekly CSPM posture checks.",
+      "owner_role": "Cloud Security Eng",
+      "priority": "P1",
+      "horizon": "30 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 3,
+      "residual_score": 3,
+      "residual_rating": "LOW",
+      "requires_ciso_signoff": false
+    },
+    {
+      "risk_id": "RSK-05",
+      "decision": "Mitigate",
+      "iso_27001_controls": [
+        "A.8.25",
+        "A.8.29"
+      ],
+      "cis_v8_controls": [
+        "16.4",
+        "16.7"
+      ],
+      "implementation_actions": "Add pre-commit & CI secret scanning (Gitleaks), SCA dependency lock/CVSS gate, and migrate secrets to managed Vault/KMS.",
+      "owner_role": "DevSecOps Lead",
+      "priority": "P1",
+      "horizon": "30 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 3,
+      "residual_score": 3,
+      "residual_rating": "LOW",
+      "requires_ciso_signoff": false
+    },
+    {
+      "risk_id": "RSK-06",
+      "decision": "Mitigate",
+      "iso_27001_controls": [
+        "A.8.15",
+        "A.5.24"
+      ],
+      "cis_v8_controls": [
+        "8.2",
+        "17.1"
+      ],
+      "implementation_actions": "Centralize auth, API & DB audit logs into SIEM with 90-day hot / 1-yr cold retention; configure brute-force/exfil alerts & IR runbook.",
+      "owner_role": "SOC / GRC Lead",
+      "priority": "P2",
+      "horizon": "60 days",
+      "target_maturity": 3,
+      "residual_likelihood": 1,
+      "residual_impact": 2,
+      "residual_score": 2,
+      "residual_rating": "LOW",
+      "requires_ciso_signoff": false
+    }
+  ],
+  "audit_cards": [
+    {
+      "card_id": "CARD-01",
+      "risk_id": "RSK-01",
+      "title": "Application Security & Object-Level Authorization",
+      "priority": "P0",
+      "mandatory": true,
+      "iso_27001_controls": [
+        "A.8.26 (App Security Reqs)",
+        "A.8.28 (Secure Coding)"
+      ],
+      "cis_v8_controls": [
+        "16.11",
+        "16.12"
+      ],
+      "target_assets": [
+        "Customer REST API",
+        "Web Portal"
+      ],
+      "engineering_steps": [
+        "Add centralized authorization middleware verifying resource.owner_id == token.sub on all GET/PUT/DELETE endpoints.",
+        "Enforce strict Pydantic/schema input validation & parameterized ORM queries.",
+        "Integrate Semgrep (SAST) + OWASP ZAP (DAST) in CI blocking Critical/High merges."
+      ],
+      "verification_checklist": [
+        "Unit/integration test report proving cross-tenant IDOR requests return HTTP 403.",
+        "CI pipeline log showing zero unresolved Critical/High SAST/DAST findings.",
+        "WAF OWASP Core Rule Set active-blocking configuration export."
+      ],
+      "kpis_kris": [
+        "100% of API endpoints covered by automated authorization tests",
+        "0 Critical/High OWASP API findings open > 7 days"
+      ],
+      "narrative_enriched": false
+    },
+    {
+      "card_id": "CARD-02",
+      "risk_id": "RSK-02",
+      "title": "Privileged Access & Phishing-Resistant MFA",
+      "priority": "P0",
+      "mandatory": true,
+      "iso_27001_controls": [
+        "A.8.5 (Secure Auth)",
+        "A.8.2 (Privileged Access Rights)"
+      ],
+      "cis_v8_controls": [
+        "6.3",
+        "6.5"
+      ],
+      "target_assets": [
+        "Internal Admin Console",
+        "Cloud IdP",
+        "SSH Bastion"
+      ],
+      "engineering_steps": [
+        "Enable mandatory MFA conditional access policy in IdP for all admin & remote roles.",
+        "Disable legacy basic auth & enforce short-lived tokens (15m access / rotating refresh).",
+        "Place Admin Console behind VPN/Zero-Trust gateway with rate-limiting & lockout."
+      ],
+      "verification_checklist": [
+        "IdP conditional-access policy JSON/screenshot showing MFA enforced with 0 exemptions.",
+        "Privileged account inventory listing showing 100% enrollment status.",
+        "Pen-test or auth log confirming legacy/non-MFA logins are rejected."
+      ],
+      "kpis_kris": [
+        "100% privileged accounts MFA-enforced (Target: 100%)",
+        "Mean failed-login lockout response < 1 minute"
+      ],
+      "narrative_enriched": false
+    },
+    {
+      "card_id": "CARD-03",
+      "risk_id": "RSK-03",
+      "title": "Network Segmentation & Immutable Backup Resilience",
+      "priority": "P0",
+      "mandatory": true,
+      "iso_27001_controls": [
+        "A.8.13 (Information Backup)",
+        "A.8.22 (Segregation of Networks)"
+      ],
+      "cis_v8_controls": [
+        "11.2",
+        "11.4",
+        "12.2"
+      ],
+      "target_assets": [
+        "App Servers",
+        "Backup Storage"
+      ],
+      "engineering_steps": [
+        "Isolate production workloads from admin/management VLANs with deny-by-default firewall rules.",
+        "Configure WORM object-lock immutable off-site backups following the 3-2-1-1-0 rule.",
+        "Automate quarterly isolated restore verification drills and review cyber insurance coverage."
+      ],
+      "verification_checklist": [
+        "VLAN/firewall ACL export proving lateral SMB/RDP/SSH paths are blocked.",
+        "Backup vault configuration showing immutable retention lock enabled.",
+        "Signed quarterly restore drill log verifying RTO compliance."
+      ],
+      "kpis_kris": [
+        "100% of production backups protected by immutability lock",
+        "Restore drill RTO <= 4 hours (100% pass rate)"
+      ],
+      "narrative_enriched": false
+    },
+    {
+      "card_id": "CARD-04",
+      "risk_id": "RSK-04",
+      "title": "Cloud Storage Posture & Field-Level Encryption",
+      "priority": "P1",
+      "mandatory": true,
+      "iso_27001_controls": [
+        "A.8.24 (Use of Cryptography)",
+        "A.8.12 (Data Leakage Prevention)"
+      ],
+      "cis_v8_controls": [
+        "3.6",
+        "3.11"
+      ],
+      "target_assets": [
+        "Object Bucket",
+        "Cloud PostgreSQL"
+      ],
+      "engineering_steps": [
+        "Enforce org-wide Cloud SCP / policy blocking public bucket ACLs and anonymous access.",
+        "Enable envelope encryption using KMS Customer-Managed Keys (CMK) for PII columns and exports.",
+        "Schedule weekly CSPM scans alerting on IAM drift or unencrypted storage."
+      ],
+      "verification_checklist": [
+        "Cloud policy JSON confirming Block Public Access enforced at organization level.",
+        "Database & bucket metadata confirming KMS CMK encryption active.",
+        "Latest weekly CSPM scan showing 0 public storage exposures."
+      ],
+      "kpis_kris": [
+        "0 publicly accessible PII storage buckets",
+        "100% of PII columns and exports encrypted with CMK"
+      ],
+      "narrative_enriched": false
+    },
+    {
+      "card_id": "CARD-05",
+      "risk_id": "RSK-05",
+      "title": "CI/CD Supply Chain Security & Secrets Hygiene",
+      "priority": "P1",
+      "mandatory": true,
+      "iso_27001_controls": [
+        "A.8.25 (Secure Development Lifecycle)",
+        "A.8.29 (Security Testing in Dev)"
+      ],
+      "cis_v8_controls": [
+        "16.4",
+        "16.7"
+      ],
+      "target_assets": [
+        "Git Repo",
+        "Build Pipeline"
+      ],
+      "engineering_steps": [
+        "Enable pre-commit and CI secret scanning (Gitleaks) blocking any committed tokens.",
+        "Add pinned lockfiles and automated SCA dependency checks failing builds on Critical/High CVEs.",
+        "Rotate existing repo secrets and store runtime credentials in managed Vault/KMS."
+      ],
+      "verification_checklist": [
+        "CI workflow configuration showing Gitleaks and SCA CVSS gates enforced.",
+        "Full Git history secret scan report showing zero active credentials.",
+        "Vault/KMS audit log confirming dynamic or managed secret injection."
+      ],
+      "kpis_kris": [
+        "0 hardcoded secrets merged to protected branches",
+        "Critical CVE remediation MTTR < 48 hours"
+      ],
+      "narrative_enriched": false
+    },
+    {
+      "card_id": "CARD-06",
+      "risk_id": "RSK-06",
+      "title": "Centralized SIEM Logging & Incident Response Readiness",
+      "priority": "P2",
+      "mandatory": true,
+      "iso_27001_controls": [
+        "A.8.15 (Logging)",
+        "A.5.24 (Incident Management Planning)"
+      ],
+      "cis_v8_controls": [
+        "8.2",
+        "17.1"
+      ],
+      "target_assets": [
+        "SIEM",
+        "IR Process"
+      ],
+      "engineering_steps": [
+        "Forward structured auth, API gateway, and database audit logs to centralized SIEM.",
+        "Configure tamper-resistant log retention (90-day hot / 1-year cold archive).",
+        "Deploy brute-force and bulk-exfiltration detection rules linked to an IR escalation runbook."
+      ],
+      "verification_checklist": [
+        "SIEM ingestion dashboard confirming all production services shipping logs.",
+        "Retention policy config showing >= 90 days hot and >= 365 days cold storage.",
+        "Versioned IR runbook and tabletop test record with containment SLA."
+      ],
+      "kpis_kris": [
+        "100% of Tier-1 assets forwarding logs to SIEM",
+        "Mean Time to Detect (MTTD) < 15 minutes"
+      ],
+      "narrative_enriched": false
+    }
+  ]
+}
