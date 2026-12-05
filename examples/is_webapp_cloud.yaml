@@ -1,0 +1,158 @@
+organization_context:
+  name: "Hybrid SaaS & Billing Platform"
+  sector: "SaaS / E-Commerce"
+  compliance_targets:
+    - "ISO27001"
+    - "GDPR"
+  risk_appetite_threshold: 6
+
+business_processes:
+  - id: "PRC-01"
+    name: "Customer Onboarding & Billing"
+    criticality: 4
+    rto_hours: 4
+  - id: "PRC-02"
+    name: "Internal Administration & Release Delivery"
+    criticality: 3
+    rto_hours: 8
+
+assets:
+  - id: "AST-01"
+    name: "Customer REST API & Web Portal"
+    type: "web_api"
+    exposure: "internet"
+    cia_req:
+      C: 4
+      I: 4
+      A: 2
+    tech_stack: "FastAPI / REST API / React"
+    trust_zone: "dmz"
+
+  - id: "AST-02"
+    name: "Admin Console & Cloud IdP (Internet-Facing IdP)"
+    type: "iam"
+    exposure: "internet"
+    cia_req:
+      C: 4
+      I: 4
+      A: 4
+    tech_stack: "OIDC IdP / Internal Admin Console"
+    trust_zone: "dmz"
+
+  - id: "AST-03"
+    name: "App Servers & Backup Storage"
+    type: "app_server"
+    exposure: "partner_vpn"
+    cia_req:
+      C: 3
+      I: 4
+      A: 4
+    tech_stack: "Linux VMs / Online Snapshot Storage"
+    trust_zone: "partner"
+
+  - id: "AST-04"
+    name: "Object Bucket & Cloud PostgreSQL"
+    type: "database"
+    exposure: "internal"
+    cia_req:
+      C: 3
+      I: 2
+      A: 1
+    tech_stack: "Cloud Object Bucket / PostgreSQL"
+    trust_zone: "internal"
+
+  - id: "AST-05"
+    name: "Git Repo & Build Pipeline"
+    type: "cicd"
+    exposure: "partner_vpn"
+    cia_req:
+      C: 3
+      I: 3
+      A: 2
+    tech_stack: "GitHub / CI Runner"
+    trust_zone: "partner"
+
+  - id: "AST-06"
+    name: "SIEM & IR Logging Pipeline"
+    type: "app_server"
+    exposure: "internal"
+    cia_req:
+      C: 2
+      I: 2
+      A: 2
+    tech_stack: "Local App Logs / Ad-hoc IR Process"
+    trust_zone: "internal"
+
+data_flows:
+  - src: "Internet_Users"
+    dst: "AST-01"
+    protocol: "HTTPS"
+    auth: "JWT"
+    data_class: "PII / Financial"
+
+  - src: "Internet_Users"
+    dst: "AST-02"
+    protocol: "HTTPS"
+    auth: "Password"
+    data_class: "Credentials / Admin Session"
+
+  - src: "AST-01"
+    dst: "AST-03"
+    protocol: "HTTPS"
+    auth: "mTLS"
+    data_class: "PII / Billing"
+
+  - src: "AST-03"
+    dst: "AST-04"
+    protocol: "PostgreSQL / S3"
+    auth: "IAM Role"
+    data_class: "PII Reports"
+
+  - src: "AST-05"
+    dst: "AST-03"
+    protocol: "SSH / Webhook"
+    auth: "API Token"
+    data_class: "Deployment Artifacts"
+
+  - src: "AST-03"
+    dst: "AST-06"
+    protocol: "Syslog / HTTPS"
+    auth: "Token"
+    data_class: "Security Telemetry"
+
+existing_controls:
+  - control_family: "WAF_API"
+    maturity: 1
+    description: "Basic gateway only; no SAST/DAST"
+    asset_ids:
+      - "AST-01"
+
+  - control_family: "IAM_MFA"
+    maturity: 0
+    description: "Password policy only; no MFA on admins"
+    asset_ids:
+      - "AST-02"
+
+  - control_family: "BACKUP_IMMUTABLE"
+    maturity: 1
+    description: "Daily snapshots, same network zone"
+    asset_ids:
+      - "AST-03"
+
+  - control_family: "ENCRYPTION"
+    maturity: 2
+    description: "TLS enabled; default disk encryption only"
+    asset_ids:
+      - "AST-04"
+
+  - control_family: "SDLC_CI"
+    maturity: 1
+    description: "Manual code review; no SCA/secret scan"
+    asset_ids:
+      - "AST-05"
+
+  - control_family: "LOGGING_SIEM"
+    maturity: 1
+    description: "Local app logs only; ad-hoc IR doc"
+    asset_ids:
+      - "AST-06"

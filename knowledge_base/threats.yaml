@@ -1,0 +1,245 @@
+schema_version: "1.0.0"
+taxonomy_standards:
+  - "MITRE ATT&CK Enterprise"
+  - "OWASP Top 10:2021"
+  - "OWASP API Security Top 10:2023"
+
+threats:
+  - threat_id: "THR-01"
+    title: "Broken Object Level Auth (BOLA/IDOR) & Injection"
+    layer: "Web / API"
+    scenario_description: >-
+      Attacker manipulates object IDs or payloads to exfiltrate other customers'
+      PII or sensitive records directly from API endpoints.
+    taxonomy_refs:
+      - "OWASP API1"
+      - "OWASP A03"
+      - "ATT&CK T1190"
+    affected_cia:
+      - "C"
+      - "I"
+    control_family: "WAF_API"
+
+  - threat_id: "THR-02"
+    title: "Credential Stuffing / Phishing Compromise"
+    layer: "IAM / Admin"
+    scenario_description: >-
+      Threat actor uses leaked credentials or targeted phishing against admin
+      or privileged accounts lacking phishing-resistant MFA to hijack roles.
+    taxonomy_refs:
+      - "ATT&CK T1078"
+      - "ATT&CK T1566"
+    affected_cia:
+      - "C"
+      - "I"
+      - "A"
+    control_family: "IAM_MFA"
+
+  - threat_id: "THR-03"
+    title: "Ransomware Lateral Movement & Backup Encryption"
+    layer: "Infra / Data"
+    scenario_description: >-
+      Attacker pivots laterally from a compromised endpoint or server to encrypt
+      production workloads and online-mounted backups.
+    taxonomy_refs:
+      - "ATT&CK T1486"
+      - "ATT&CK T1490"
+    affected_cia:
+      - "C"
+      - "I"
+      - "A"
+    control_family: "BACKUP_IMMUTABLE"
+
+  - threat_id: "THR-04"
+    title: "Misconfigured Storage & Weak Data Protection"
+    layer: "Cloud / Data"
+    scenario_description: >-
+      Over-permissive IAM bucket policy, misconfigured access ACL, or missing
+      column/field encryption exposes sensitive stored records.
+    taxonomy_refs:
+      - "OWASP A05"
+      - "ATT&CK T1530"
+    affected_cia:
+      - "C"
+      - "I"
+    control_family: "ENCRYPTION"
+
+  - threat_id: "THR-05"
+    title: "Supply Chain / Hardcoded Secrets Leak"
+    layer: "CI/CD & Code"
+    scenario_description: >-
+      Vulnerable third-party library, compromised build dependency, or leaked
+      API token in repository allows unauthorized code tampering or cloud access.
+    taxonomy_refs:
+      - "OWASP A06"
+      - "OWASP A08"
+      - "ATT&CK T1195"
+    affected_cia:
+      - "C"
+      - "I"
+      - "A"
+    control_family: "SDLC_CI"
+
+  - threat_id: "THR-06"
+    title: "Blind Detection & Delayed Containment"
+    layer: "Process / Ops"
+    scenario_description: >-
+      Decentralized logs with short retention prevent reconstructing intrusions
+      and delay incident containment past organizational recovery SLAs.
+    taxonomy_refs:
+      - "OWASP A09"
+      - "ATT&CK T1562"
+    affected_cia:
+      - "C"
+      - "I"
+      - "A"
+    control_family: "LOGGING_SIEM"
+
+  - threat_id: "THR-07"
+    title: "Broken Authentication & Token/Session Hijacking"
+    layer: "Web / API"
+    scenario_description: >-
+      Weak token validation, missing expiration, or insecure session handling
+      allows attackers to forge or replay bearer credentials across API routes.
+    taxonomy_refs:
+      - "OWASP API2"
+      - "OWASP A07"
+      - "ATT&CK T1539"
+    affected_cia:
+      - "C"
+      - "I"
+    control_family: "IAM_MFA"
+
+  - threat_id: "THR-08"
+    title: "Server-Side Request Forgery (SSRF) & Internal Pivot"
+    layer: "Web / API"
+    scenario_description: >-
+      Attacker coerces an exposed web or API service into issuing unauthorized
+      requests toward internal metadata services or backend private subnets.
+    taxonomy_refs:
+      - "OWASP A10"
+      - "OWASP API7"
+      - "ATT&CK T1090"
+    affected_cia:
+      - "C"
+      - "I"
+    control_family: "WAF_API"
+
+  - threat_id: "THR-09"
+    title: "Unrestricted API Resource Consumption & Service Disruption"
+    layer: "Web / API"
+    scenario_description: >-
+      Lack of rate limiting, pagination caps, or payload quotas lets attackers
+      exhaust compute/database capacity and degrade availability.
+    taxonomy_refs:
+      - "OWASP API4"
+      - "ATT&CK T1498"
+    affected_cia:
+      - "A"
+    control_family: "WAF_API"
+
+  - threat_id: "THR-10"
+    title: "Cleartext Data in Transit & Weak Transport Encryption"
+    layer: "Cloud / Data"
+    scenario_description: >-
+      Unencrypted internal or cross-zone protocols (HTTP, FTP, Telnet, HL7, or
+      legacy TLS) enable passive sniffing and man-in-the-middle tampering.
+    taxonomy_refs:
+      - "OWASP A02"
+      - "ATT&CK T1040"
+      - "ATT&CK T1557"
+    affected_cia:
+      - "C"
+      - "I"
+    control_family: "ENCRYPTION"
+
+  - threat_id: "THR-11"
+    title: "Known Vulnerability Exploitation on Core Applications & ERPs"
+    layer: "Infra / Data"
+    scenario_description: >-
+      Unpatched CVEs in application servers, gateways, or ERP modules allow
+      remote code execution or unauthorized internal system compromise.
+    taxonomy_refs:
+      - "OWASP A06"
+      - "ATT&CK T1190"
+      - "ATT&CK T1210"
+    affected_cia:
+      - "C"
+      - "I"
+      - "A"
+    control_family: "SDLC_CI"
+
+  - threat_id: "THR-12"
+    title: "Broken Function Level Auth & Privilege Escalation"
+    layer: "IAM / Admin"
+    scenario_description: >-
+      Missing role-based enforcement on administrative functions or over-scoped
+      service accounts allows regular users to execute privileged operations.
+    taxonomy_refs:
+      - "OWASP A01"
+      - "OWASP API5"
+      - "ATT&CK T1068"
+      - "ATT&CK T1098"
+    affected_cia:
+      - "C"
+      - "I"
+      - "A"
+    control_family: "IAM_MFA"
+
+  - threat_id: "THR-13"
+    title: "Endpoint Phishing Execution & Credential Harvesting"
+    layer: "Endpoint / User"
+    scenario_description: >-
+      Malicious attachments or links executed on operator workstations harvest
+      cached credentials and establish persistent footholds inside internal zones.
+    taxonomy_refs:
+      - "ATT&CK T1566"
+      - "ATT&CK T1204"
+      - "ATT&CK T1003"
+    affected_cia:
+      - "C"
+      - "I"
+    control_family: "IAM_MFA"
+
+  - threat_id: "THR-14"
+    title: "Bulk Sensitive Data Exfiltration from Databases"
+    layer: "Cloud / Data"
+    scenario_description: >-
+      Compromised service credentials or unmonitored query interfaces allow
+      high-volume extraction of PII, PHI, or financial records from data stores.
+    taxonomy_refs:
+      - "OWASP A01"
+      - "ATT&CK T1005"
+      - "ATT&CK T1567"
+    affected_cia:
+      - "C"
+    control_family: "ENCRYPTION"
+
+  - threat_id: "THR-15"
+    title: "Audit Log Tampering & Defense Evasion"
+    layer: "Process / Ops"
+    scenario_description: >-
+      Adversary clears local event logs or disables local security agents on
+      compromised hosts because telemetry is not streamed immutably off-host.
+    taxonomy_refs:
+      - "OWASP A09"
+      - "ATT&CK T1070"
+      - "ATT&CK T1562"
+    affected_cia:
+      - "I"
+      - "A"
+    control_family: "LOGGING_SIEM"
+
+  - threat_id: "THR-16"
+    title: "Destructive Data Wipe & Unverified Backup Recovery"
+    layer: "Infra / Data"
+    scenario_description: >-
+      Hardware corruption, destructive wiper malware, or untested restore
+      procedures render critical business data unrecoverable within target RTO.
+    taxonomy_refs:
+      - "ATT&CK T1485"
+      - "ATT&CK T1490"
+    affected_cia:
+      - "I"
+      - "A"
+    control_family: "BACKUP_IMMUTABLE"
