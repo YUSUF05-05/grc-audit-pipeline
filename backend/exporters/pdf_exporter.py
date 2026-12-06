@@ -62,6 +62,17 @@ RATING_TEXT = {
     RiskRating.MEDIUM: colors.HexColor("#1F2733"),
     RiskRating.LOW: colors.white,
 }
+# ReportLab ignores TableStyle TEXTCOLOR for cells that contain a Paragraph, so
+# the readable text colour for a dark/coloured cell must be set *inside* the
+# Paragraph markup via <font color=...>. These are the hex equivalents.
+WHITE_HEX = "#FFFFFF"
+DARK_HEX = "#1F2733"
+RATING_TEXT_HEX = {
+    RiskRating.CRITICAL: WHITE_HEX,
+    RiskRating.HIGH: WHITE_HEX,
+    RiskRating.MEDIUM: DARK_HEX,
+    RiskRating.LOW: WHITE_HEX,
+}
 
 
 # --------------------------------------------------------------------------
@@ -83,6 +94,8 @@ def _styles() -> dict[str, ParagraphStyle]:
         "small": ParagraphStyle("afSmall", parent=base["Normal"], fontSize=7.5,
                                leading=10, textColor=MUTED),
         "cell": ParagraphStyle("afCell", parent=base["Normal"], fontSize=8, leading=10),
+        "cellw": ParagraphStyle("afCellW", parent=base["Normal"], fontSize=8,
+                               leading=10, textColor=colors.white),
         "cellb": ParagraphStyle("afCellB", parent=base["Normal"], fontSize=8,
                                leading=10, textColor=NAVY),
         "meta": ParagraphStyle("afMeta", parent=base["Normal"], fontSize=7.5,
@@ -133,8 +146,8 @@ def _summary(resp: AssessmentResponse, st) -> list:
         st["body"],
     )
 
-    def tile(num, label, fill=None):
-        n = Paragraph(f'<font size=16><b>{e(num)}</b></font>', st["body"])
+    def tile(num, label, fill=None, txt=DARK_HEX):
+        n = Paragraph(f'<font color="{txt}" size=16><b>{e(num)}</b></font>', st["body"])
         l = Paragraph(e(label).upper(), st["small"])
         inner = Table([[n], [l]], rowHeights=[12 * mm, 6 * mm])
         style = [("ALIGN", (0, 0), (-1, -1), "CENTER"),
@@ -147,9 +160,9 @@ def _summary(resp: AssessmentResponse, st) -> list:
 
     tiles = [[
         tile(s.total_risks, "Risks"),
-        tile(s.critical_count, "Critical", RATING_COLOR[RiskRating.CRITICAL]),
-        tile(s.high_count, "High", RATING_COLOR[RiskRating.HIGH]),
-        tile(s.medium_count, "Medium", RATING_COLOR[RiskRating.MEDIUM]),
+        tile(s.critical_count, "Critical", RATING_COLOR[RiskRating.CRITICAL], WHITE_HEX),
+        tile(s.high_count, "High", RATING_COLOR[RiskRating.HIGH], WHITE_HEX),
+        tile(s.medium_count, "Medium", RATING_COLOR[RiskRating.MEDIUM], DARK_HEX),
         tile(s.post_treatment_above_appetite_count, "Above appetite after RTP"),
     ]]
     grid = Table(tiles, colWidths=[36 * mm] * 5)
@@ -197,7 +210,7 @@ def _heatmap(resp: AssessmentResponse, st) -> list:
 
 
 def _risk_register(resp: AssessmentResponse, st) -> list:
-    head = [Paragraph(f"<b>{h}</b>", st["cell"]) for h in
+    head = [Paragraph(f"<b>{h}</b>", st["cellw"]) for h in
             ("ID", "Asset", "Threat", "Taxonomy", "I", "L", "Score", "Rating")]
     data = [head]
     band_rows = []
@@ -210,7 +223,7 @@ def _risk_register(resp: AssessmentResponse, st) -> list:
             Paragraph(str(r.impact), st["cell"]),
             Paragraph(str(r.likelihood), st["cell"]),
             Paragraph(f"<b>{r.score}</b>", st["cell"]),
-            Paragraph(f"<b>{e(r.rating.value)}</b>", st["cell"]),
+            Paragraph(f'<font color="{RATING_TEXT_HEX[r.rating]}"><b>{e(r.rating.value)}</b></font>', st["cell"]),
         ])
         band_rows.append((i, r.rating))
 
@@ -226,13 +239,12 @@ def _risk_register(resp: AssessmentResponse, st) -> list:
     ]
     for row_idx, rating in band_rows:
         style.append(("BACKGROUND", (7, row_idx), (7, row_idx), RATING_COLOR[rating]))
-        style.append(("TEXTCOLOR", (7, row_idx), (7, row_idx), RATING_TEXT[rating]))
     t.setStyle(TableStyle(style))
     return [Paragraph("3 . Risk register", st["h2"]), t]
 
 
 def _rtp(resp: AssessmentResponse, st) -> list:
-    head = [Paragraph(f"<b>{h}</b>", st["cell"]) for h in
+    head = [Paragraph(f"<b>{h}</b>", st["cellw"]) for h in
             ("Risk", "Decision", "Priority", "Owner", "Horizon", "Residual")]
     data = [head]
     band_rows = []
@@ -243,7 +255,8 @@ def _rtp(resp: AssessmentResponse, st) -> list:
             Paragraph(e(item.priority.value), st["cell"]),
             Paragraph(e(item.owner_role), st["cell"]),
             Paragraph(e(item.horizon), st["cell"]),
-            Paragraph(f"<b>{item.residual_score} . {e(item.residual_rating.value)}</b>", st["cell"]),
+            Paragraph(f'<font color="{RATING_TEXT_HEX[item.residual_rating]}"><b>'
+                      f'{item.residual_score} . {e(item.residual_rating.value)}</b></font>', st["cell"]),
         ])
         band_rows.append((i, item.residual_rating))
 
@@ -258,7 +271,6 @@ def _rtp(resp: AssessmentResponse, st) -> list:
     ]
     for row_idx, rating in band_rows:
         style.append(("BACKGROUND", (5, row_idx), (5, row_idx), RATING_COLOR[rating]))
-        style.append(("TEXTCOLOR", (5, row_idx), (5, row_idx), RATING_TEXT[rating]))
     t.setStyle(TableStyle(style))
     return [Paragraph("4 . Risk Treatment Plan (RTP)", st["h2"]), t]
 
