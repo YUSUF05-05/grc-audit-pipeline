@@ -1,0 +1,268 @@
+schema_version: "1.0.0"
+description: >-
+  Deterministic asset, data-flow, and posture mapping rules connecting canonical
+  IS entities (Stage 1) to threat scenarios in threats.yaml (Stage 2).
+
+rules:
+  - rule_id: "RULE-01"
+    threat_id: "THR-01"
+    priority: 10
+    match_mode: "per_asset"
+    asset_types:
+      - "web_api"
+      - "erp"
+    asset_keywords:
+      - "api"
+      - "portal"
+      - "gateway"
+      - "rest"
+      - "graphql"
+    exposures:
+      - "internet"
+      - "partner_vpn"
+      - "internal"
+    min_cia: 2
+    rationale: "Web APIs, portals, and exposed service interfaces handling sensitive objects are prone to BOLA/IDOR and injection."
+
+  - rule_id: "RULE-02"
+    threat_id: "THR-02"
+    priority: 20
+    match_mode: "per_asset"
+    asset_types:
+      - "iam"
+      - "network_gateway"
+    asset_keywords:
+      - "idp"
+      - "iam"
+      - "admin"
+      - "sso"
+      - "bastion"
+      - "auth"
+    exposures:
+      - "internet"
+      - "partner_vpn"
+      - "internal"
+    rationale: "Identity providers, admin consoles, and remote access gateways are prime targets for credential stuffing and phishing."
+
+  - rule_id: "RULE-03"
+    threat_id: "THR-03"
+    priority: 30
+    match_mode: "per_asset"
+    asset_types:
+      - "app_server"
+      - "backup_storage"
+      - "erp"
+    asset_keywords:
+      - "backup"
+      - "snapshot"
+      - "vm"
+      - "erp"
+    exposures:
+      - "internet"
+      - "partner_vpn"
+      - "internal"
+    min_cia: 3
+    rationale: "Production servers, ERPs, and online-accessible backups are primary targets for lateral ransomware encryption."
+
+  - rule_id: "RULE-04"
+    threat_id: "THR-04"
+    priority: 40
+    match_mode: "per_asset"
+    asset_types:
+      - "cloud_storage"
+      - "database"
+    asset_keywords:
+      - "bucket"
+      - "s3"
+      - "blob"
+      - "storage"
+      - "pacs"
+      - "warehouse"
+    min_cia: 2
+    rationale: "Databases and cloud object buckets risk unauthorized disclosure when IAM policies or column/object encryption are weak."
+
+  - rule_id: "RULE-05"
+    threat_id: "THR-05"
+    priority: 50
+    match_mode: "per_asset"
+    asset_types:
+      - "cicd"
+    asset_keywords:
+      - "git"
+      - "cicd"
+      - "pipeline"
+      - "jenkins"
+      - "github"
+      - "gitlab"
+      - "runner"
+    rationale: "Source repositories and build pipelines expose software supply chain and hardcoded secret risks."
+
+  - rule_id: "RULE-06"
+    threat_id: "THR-06"
+    priority: 60
+    match_mode: "siem_or_org_fallback"
+    asset_keywords:
+      - "siem"
+      - "logging"
+      - "log"
+      - "soc"
+      - "splunk"
+      - "elk"
+      - "monitoring"
+    max_existing_maturity: 2
+    rationale: "Every IS requires centralized SIEM logging and tested IR readiness; targets dedicated logging assets or falls back to critical system assets."
+
+  - rule_id: "RULE-07"
+    threat_id: "THR-07"
+    priority: 70
+    match_mode: "per_asset"
+    asset_types:
+      - "web_api"
+      - "iam"
+    flow_conditions:
+      weak_auth_keywords:
+        - "none"
+        - "basic"
+        - "password"
+        - "api_key"
+        - "static_token"
+        - "jwt"
+    exposures:
+      - "internet"
+      - "partner_vpn"
+    rationale: "Exposed APIs and identity services processing bearer tokens or weak auth risk session/token hijacking."
+
+  - rule_id: "RULE-08"
+    threat_id: "THR-08"
+    priority: 80
+    match_mode: "per_asset"
+    asset_types:
+      - "web_api"
+      - "app_server"
+    exposures:
+      - "internet"
+    flow_conditions:
+      requires_outbound_internal_flow: true
+    rationale: "Internet-facing services that forward requests to internal zones can be abused for SSRF pivoting."
+
+  - rule_id: "RULE-09"
+    threat_id: "THR-09"
+    priority: 90
+    match_mode: "per_asset"
+    asset_types:
+      - "web_api"
+      - "network_gateway"
+    exposures:
+      - "internet"
+    min_cia: 3
+    rationale: "High-availability internet-facing APIs and gateways face automated resource exhaustion and DoS."
+
+  - rule_id: "RULE-10"
+    threat_id: "THR-10"
+    priority: 100
+    match_mode: "per_flow_target"
+    flow_conditions:
+      cleartext_protocols:
+        - "http"
+        - "ftp"
+        - "telnet"
+        - "smtp"
+        - "ldap"
+        - "hl7"
+        - "dicom"
+        - "smb"
+        - "tcp"
+    rationale: "Data flows traversing cleartext or legacy unencrypted protocols expose confidentiality and integrity."
+
+  - rule_id: "RULE-11"
+    threat_id: "THR-11"
+    priority: 110
+    match_mode: "per_asset"
+    asset_types:
+      - "erp"
+      - "app_server"
+      - "network_gateway"
+    asset_keywords:
+      - "sap"
+      - "erp"
+      - "legacy"
+      - "tomcat"
+      - "apache"
+      - "nginx"
+      - "swift"
+    min_cia: 3
+    rationale: "Core application servers, gateways, and ERPs suffer remote exploitation if dependency/CVE patching lags."
+
+  - rule_id: "RULE-12"
+    threat_id: "THR-12"
+    priority: 120
+    match_mode: "per_asset"
+    asset_types:
+      - "erp"
+      - "iam"
+      - "database"
+    asset_keywords:
+      - "admin"
+      - "erp"
+      - "iam"
+      - "rbac"
+    min_cia: 3
+    rationale: "Core systems with multi-role access face privilege escalation and broken function-level authorization."
+
+  - rule_id: "RULE-13"
+    threat_id: "THR-13"
+    priority: 130
+    match_mode: "per_asset"
+    asset_types:
+      - "workstation"
+    asset_keywords:
+      - "workstation"
+      - "laptop"
+      - "endpoint"
+      - "desktop"
+      - "terminal"
+    rationale: "Operator and clinical/finance workstations are primary initial access targets via phishing and credential harvesting."
+
+  - rule_id: "RULE-14"
+    threat_id: "THR-14"
+    priority: 140
+    match_mode: "per_asset"
+    asset_types:
+      - "database"
+      - "cloud_storage"
+    flow_conditions:
+      sensitive_data_keywords:
+        - "pii"
+        - "phi"
+        - "pci"
+        - "financial"
+        - "card"
+        - "billing"
+        - "medical"
+        - "secret"
+        - "confidential"
+    min_cia: 3
+    rationale: "Data stores receiving high-sensitivity PII/PHI/PCI flows are high-value targets for bulk exfiltration."
+
+  - rule_id: "RULE-15"
+    threat_id: "THR-15"
+    priority: 150
+    match_mode: "per_asset"
+    asset_types:
+      - "app_server"
+      - "erp"
+      - "database"
+    max_existing_maturity: 1
+    min_cia: 3
+    rationale: "High-criticality hosts operating with ad-hoc or absent centralized logging risk undetected log tampering."
+
+  - rule_id: "RULE-16"
+    threat_id: "THR-16"
+    priority: 160
+    match_mode: "per_asset"
+    asset_types:
+      - "backup_storage"
+      - "erp"
+      - "database"
+    min_cia: 4
+    rationale: "Tier-1 assets supporting tight recovery time objectives risk prolonged outage without verified immutable recovery."
