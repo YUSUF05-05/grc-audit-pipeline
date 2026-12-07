@@ -167,7 +167,7 @@ threats:
       - "C"
       - "I"
       - "A"
-    control_family: "SDLC_CI"
+    control_family: "PATCH_VULN_MGMT"
 
   - threat_id: "THR-12"
     title: "Broken Function Level Auth & Privilege Escalation"
@@ -243,3 +243,36 @@ threats:
       - "I"
       - "A"
     control_family: "BACKUP_IMMUTABLE"
+
+  - threat_id: "THR-17"
+    title: "Cross-Zone Lateral Movement & Unsegmented Management Services"
+    layer: "Network / Edge"
+    scenario_description: >-
+      Missing micro-segmentation and permissive east-west firewall rules allow
+      attackers in DMZ or partner zones to pivot laterally into internal ERPs,
+      databases, and backup tiers over management or service ports.
+    taxonomy_refs:
+      - "OWASP A05"
+      - "ATT&CK T1021"
+      - "ATT&CK T1210"
+    affected_cia:
+      - "C"
+      - "I"
+      - "A"
+    control_family: "NETWORK_SEGMENTATION"
+
+  - threat_id: "THR-18"
+    title: "Payment / Webhook Spoofing & Transaction Integrity Tampering"
+    layer: "Web / API"
+    scenario_description: >-
+      Unverified webhook signatures, replayable settlement requests, or missing
+      payload integrity checks allow attackers to forge financial events or
+      alter transaction states.
+    taxonomy_refs:
+      - "OWASP API8"
+      - "OWASP A08"
+      - "ATT&CK T1565"
+    affected_cia:
+      - "I"
+      - "A"
+    control_family: "WAF_API"
