@@ -8,6 +8,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.models.schemas import (
+    AssessmentSummary,
     ControlAuditCard,
     OrganizationContext,
     PriorityLevel,
@@ -250,6 +251,21 @@ def count_post_treatment_above_appetite(
     """Count risks whose residual_score still meets/exceeds risk_appetite_threshold."""
     threshold = organization_context.risk_appetite_threshold
     return sum(1 for item in rtp_items if item.residual_score >= threshold)
+
+
+def build_post_treatment_summary(
+    summary: AssessmentSummary,
+    rtp_items: list[RTPItem],
+    organization_context: OrganizationContext,
+) -> AssessmentSummary:
+    """Return an updated AssessmentSummary with Stage 4 post-treatment appetite count."""
+    return summary.model_copy(
+        update={
+            "post_treatment_above_appetite_count": count_post_treatment_above_appetite(
+                rtp_items, organization_context
+            )
+        }
+    )
 
 
 if __name__ == "__main__":
