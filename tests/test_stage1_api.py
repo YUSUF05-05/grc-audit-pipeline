@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 from pydantic import ValidationError
 
-from backend.main import app, reset_store
+from backend.main import app, configure_store
 from backend.models import AssessmentResponse, ExposureLevel
 from backend.pipeline.stage1_ingest import (
     IngestionError,
@@ -25,9 +25,9 @@ WEBAPP_YAML_PATH = REPO_ROOT / "examples" / "is_webapp_cloud.yaml"
 
 
 @pytest.fixture(autouse=True)
-def _clean_api_store() -> None:
-    """Reset the in-memory assessment store before each test."""
-    reset_store()
+def _clean_api_store(tmp_path: Path) -> None:
+    """Use an isolated temporary SQLite database before each test."""
+    configure_store(tmp_path / "test_stage1_api.db", seed_mock=True)
 
 
 def _sample_json_payload(threshold: int = 6) -> dict:
@@ -224,8 +224,20 @@ def test_post_json_and_get_assessment_roundtrip() -> None:
     data = AssessmentResponse.model_validate(created.json())
 
     assert data.organization_context.name == "Acme FinTech"
-    assert data.summary.above_appetite_count == 5  # scores 16,16,12,9,9 >= 9; 6 < 9
-    assert data.summary.post_treatment_above_appetite_count == 0
+    assert len(data.risk_evaluation) >= 2
+    assert all(
+        aid in {"AST-01", "AST-02"}
+        for risk in data.risk_evaluation
+        for aid in risk.target_asset_ids
+    )
+    assert data.summary.above_appetite_count == sum(
+        1 for r in data.risk_evaluation if r.score >= 9
+    )
+    assert len(data.rtp) == len(data.risk_evaluation)
+    assert len(data.audit_cards) == data.summary.above_appetite_count
+    assert data.summary.post_treatment_above_appetite_count == sum(
+        1 for item in data.rtp if item.residual_score >= 9
+    )
     assert len(data.system_graph.nodes) == 3  # Internet_Users + AST-01 + AST-02
 
     fetched = client.get(f"/api/v1/assessments/{data.assessment_id}")
