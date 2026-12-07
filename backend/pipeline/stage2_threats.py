@@ -50,6 +50,7 @@ class FlowConditions(BaseModel):
     cleartext_protocols: list[str] = Field(default_factory=list)
     sensitive_data_keywords: list[str] = Field(default_factory=list)
     requires_outbound_internal_flow: bool = False
+    requires_inbound_cross_zone_flow: bool = False
 
 
 class MappingRule(BaseModel):
@@ -260,6 +261,36 @@ def _check_flow_conditions_for_asset(
             reasons.append(
                 f"outbound_internal_flow->{','.join(sorted(f.dst for f in outbound_internal))}"
             )
+
+    if conditions.requires_inbound_cross_zone_flow:
+        inbound_cross_zone: list[str] = []
+        if system_graph is not None:
+            inbound_cross_zone = [
+                edge.src
+                for edge in system_graph.edges
+                if edge.dst == asset.id and edge.crosses_trust_boundary
+            ]
+        else:
+            exposure_rank = {
+                ExposureLevel.INTERNET: 4,
+                ExposureLevel.PARTNER_VPN: 3,
+                ExposureLevel.INTERNAL: 2,
+                ExposureLevel.AIR_GAPPED: 1,
+            }
+            dst_zone = (asset.trust_zone or asset.exposure.value).strip().lower()
+            for flow in is_input.data_flows:
+                if flow.dst != asset.id:
+                    continue
+                if flow.src not in asset_by_id:
+                    inbound_cross_zone.append(flow.src)
+                    continue
+                src_asset = asset_by_id[flow.src]
+                src_zone = (src_asset.trust_zone or src_asset.exposure.value).strip().lower()
+                if src_zone != dst_zone or exposure_rank[src_asset.exposure] > exposure_rank[asset.exposure]:
+                    inbound_cross_zone.append(flow.src)
+        if not inbound_cross_zone:
+            return []
+        reasons.append(f"inbound_cross_zone_from={','.join(sorted(set(inbound_cross_zone)))}")
 
     if conditions.weak_auth_keywords:
         auth_hits: list[str] = []

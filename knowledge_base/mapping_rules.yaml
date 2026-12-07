@@ -17,6 +17,9 @@ rules:
       - "gateway"
       - "rest"
       - "graphql"
+      - "ehr"
+      - "payment"
+      - "banking"
     exposures:
       - "internet"
       - "partner_vpn"
@@ -38,6 +41,8 @@ rules:
       - "sso"
       - "bastion"
       - "auth"
+      - "oauth"
+      - "oidc"
     exposures:
       - "internet"
       - "partner_vpn"
@@ -57,6 +62,8 @@ rules:
       - "snapshot"
       - "vm"
       - "erp"
+      - "his"
+      - "ehr"
     exposures:
       - "internet"
       - "partner_vpn"
@@ -78,6 +85,9 @@ rules:
       - "storage"
       - "pacs"
       - "warehouse"
+      - "ledger"
+      - "vault"
+      - "archive"
     min_cia: 2
     rationale: "Databases and cloud object buckets risk unauthorized disclosure when IAM policies or column/object encryption are weak."
 
@@ -172,6 +182,9 @@ rules:
         - "dicom"
         - "smb"
         - "tcp"
+        - "ws"
+        - "mysql"
+        - "postgres"
     rationale: "Data flows traversing cleartext or legacy unencrypted protocols expose confidentiality and integrity."
 
   - rule_id: "RULE-11"
@@ -190,6 +203,9 @@ rules:
       - "apache"
       - "nginx"
       - "swift"
+      - "hl7"
+      - "pacs"
+      - "gateway"
     min_cia: 3
     rationale: "Core application servers, gateways, and ERPs suffer remote exploitation if dependency/CVE patching lags."
 
@@ -241,6 +257,14 @@ rules:
         - "medical"
         - "secret"
         - "confidential"
+        - "kyc"
+        - "iban"
+        - "swift"
+        - "pan"
+        - "ehr"
+        - "patient"
+        - "transaction"
+        - "ledger"
     min_cia: 3
     rationale: "Data stores receiving high-sensitivity PII/PHI/PCI flows are high-value targets for bulk exfiltration."
 
@@ -266,3 +290,44 @@ rules:
       - "database"
     min_cia: 4
     rationale: "Tier-1 assets supporting tight recovery time objectives risk prolonged outage without verified immutable recovery."
+
+  - rule_id: "RULE-17"
+    threat_id: "THR-17"
+    priority: 170
+    match_mode: "per_asset"
+    asset_types:
+      - "erp"
+      - "database"
+      - "backup_storage"
+      - "app_server"
+    asset_keywords:
+      - "pacs"
+      - "ledger"
+      - "vault"
+      - "hl7"
+    exposures:
+      - "partner_vpn"
+      - "internal"
+      - "air_gapped"
+    min_cia: 3
+    max_existing_maturity: 2
+    flow_conditions:
+      requires_inbound_cross_zone_flow: true
+    rationale: "Internal or restricted Tier-1 assets receiving cross-zone traffic without mature micro-segmentation risk lateral movement."
+
+  - rule_id: "RULE-18"
+    threat_id: "THR-18"
+    priority: 180
+    match_mode: "per_asset"
+    asset_keywords:
+      - "payment"
+      - "swift"
+      - "webhook"
+      - "checkout"
+      - "clearing"
+      - "settlement"
+    exposures:
+      - "internet"
+      - "partner_vpn"
+    min_cia: 3
+    rationale: "Payment, settlement, and webhook endpoints exposed externally face transaction spoofing and payload tampering."
