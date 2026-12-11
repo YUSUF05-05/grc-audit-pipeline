@@ -3,6 +3,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.dataset_snapshots/
 *.db
 *.sqlite3
 

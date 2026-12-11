@@ -6,21 +6,19 @@ import copy
 import pytest
 from pydantic import ValidationError
 
-from backend.models import (
-    SCHEMA_VERSION,
-    AssessmentResponse,
-    AssetType,
-    CIARequirement,
-    ControlFamily,
-    ExposureLevel,
-    InformationSystemInput,
-    RiskItem,
-    RiskRating,
-    RTPItem,
-    TreatmentDecision,
-    PriorityLevel,
-    load_mock_assessment,
-)
+from backend.contracts.common.version import SCHEMA_VERSION
+from backend.contracts.domain.assessment.models.response import AssessmentResponse
+from backend.contracts.common.models.asset import AssetType
+from backend.contracts.domain.system.models.cia import CIARequirement
+from backend.contracts.common.models.family import ControlFamily
+from backend.contracts.common.models.exposure import ExposureLevel
+from backend.contracts.domain.system.models.input import InformationSystemInput
+from backend.contracts.domain.risk.models.risk import RiskItem
+from backend.contracts.common.models.rating import RiskRating
+from backend.contracts.domain.treatment.models.item import RTPItem
+from backend.contracts.common.models.decision import TreatmentDecision
+from backend.contracts.common.models.priority import PriorityLevel
+from backend.fixtures.mock import load_mock_assessment
 
 
 def _valid_input_payload() -> dict:

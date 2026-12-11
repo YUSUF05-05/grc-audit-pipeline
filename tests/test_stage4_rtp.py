@@ -5,18 +5,19 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 
-from backend.exporters import export_pdf_bytes, export_xlsx_bytes
-from backend.models import (
-    AssessmentResponse,
-    CIARequirement,
-    OrganizationContext,
-    PriorityLevel,
-    RiskItem,
-    RiskRating,
-    TreatmentDecision,
-    load_mock_assessment,
-    score_to_rating,
+from backend.exporters import (
+    export_pdf_bytes,
+    export_xlsx_bytes,
 )
+from backend.contracts.domain.assessment.models.response import AssessmentResponse
+from backend.contracts.domain.system.models.cia import CIARequirement
+from backend.contracts.domain.system.models.organization import OrganizationContext
+from backend.contracts.common.models.priority import PriorityLevel
+from backend.contracts.domain.risk.models.risk import RiskItem
+from backend.contracts.common.models.rating import RiskRating
+from backend.contracts.common.models.decision import TreatmentDecision
+from backend.fixtures.mock import load_mock_assessment
+from backend.contracts.common.rating import score_to_rating
 from backend.pipeline.stage1_ingest import ingest
 from backend.pipeline.stage2_threats import match_threats
 from backend.pipeline.stage3_risk import score_matched_scenarios

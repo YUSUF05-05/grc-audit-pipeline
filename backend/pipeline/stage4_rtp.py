@@ -5,19 +5,18 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
 
-from backend.models.schemas import (
-    AssessmentSummary,
-    ControlAuditCard,
-    OrganizationContext,
-    PriorityLevel,
-    RiskItem,
-    RiskRating,
-    RTPItem,
-    TreatmentDecision,
-    score_to_rating,
-)
+from backend.contracts.domain.risk.models.summary import AssessmentSummary
+from backend.contracts.domain.treatment.models.card import ControlAuditCard
+from backend.contracts.domain.system.models.organization import OrganizationContext
+from backend.contracts.common.models.priority import PriorityLevel
+from backend.contracts.domain.risk.models.risk import RiskItem
+from backend.contracts.common.models.rating import RiskRating
+from backend.contracts.domain.treatment.models.item import RTPItem
+from backend.contracts.common.models.decision import TreatmentDecision
+from backend.contracts.common.rating import score_to_rating
+
+from backend.contracts.modules.treatment.models.control import ControlDefinition
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONTROLS_PATH = REPO_ROOT / "knowledge_base" / "controls.yaml"
@@ -32,24 +31,6 @@ _HORIZON_BY_PRIORITY: dict[PriorityLevel, str] = {
     PriorityLevel.P1: "30 days",
     PriorityLevel.P2: "60 days",
 }
-
-
-class ControlDefinition(BaseModel):
-    """Canonical control playbook entry loaded from knowledge_base/controls.yaml."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    control_id: str = Field(..., min_length=1)
-    control_family: str = Field(..., min_length=1)
-    title: str = Field(..., min_length=1)
-    owner_role: str = Field(..., min_length=1)
-    target_maturity: int = Field(..., ge=1, le=4)
-    iso_27001_controls: list[str] = Field(..., min_length=1)
-    cis_v8_controls: list[str] = Field(..., min_length=1)
-    implementation_actions: str = Field(..., min_length=1)
-    engineering_steps: list[str] = Field(..., min_length=1)
-    verification_checklist: list[str] = Field(..., min_length=1)
-    kpis_kris: list[str] = Field(..., min_length=1)
 
 
 def load_controls(controls_path: Path | None = None) -> dict[str, ControlDefinition]:
@@ -269,7 +250,7 @@ def build_post_treatment_summary(
 
 
 if __name__ == "__main__":
-    from backend.models.mock_data import load_mock_assessment
+    from backend.fixtures.mock import load_mock_assessment
 
     mock = load_mock_assessment()
     rtp, cards = build_rtp_and_audit_cards(

@@ -8,13 +8,11 @@ from typing import Any
 
 import yaml
 
-from backend.models.schemas import (
-    CanonicalSystemGraph,
-    ExposureLevel,
-    GraphEdge,
-    GraphNode,
-    InformationSystemInput,
-)
+from backend.contracts.domain.graph.models.graph import CanonicalSystemGraph
+from backend.contracts.common.models.exposure import ExposureLevel
+from backend.contracts.domain.graph.models.edge import GraphEdge
+from backend.contracts.domain.graph.models.node import GraphNode
+from backend.contracts.domain.system.models.input import InformationSystemInput
 
 DEFAULT_TRUST_ZONE: dict[ExposureLevel, str] = {
     ExposureLevel.INTERNET: "dmz",

@@ -6,13 +6,11 @@ from pathlib import Path
 
 import yaml
 
-from backend.models import (
-    CanonicalSystemGraph,
-    ControlFamily,
-    GraphEdge,
-    GraphNode,
-    InformationSystemInput,
-)
+from backend.contracts.domain.graph.models.graph import CanonicalSystemGraph
+from backend.contracts.common.models.family import ControlFamily
+from backend.contracts.domain.graph.models.edge import GraphEdge
+from backend.contracts.domain.graph.models.node import GraphNode
+from backend.contracts.domain.system.models.input import InformationSystemInput
 from backend.pipeline.stage1_ingest import ingest
 from backend.pipeline.stage2_threats import (
     REPO_ROOT,

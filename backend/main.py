@@ -12,14 +12,18 @@ from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 
-from backend.exporters import export_pdf_bytes, export_xlsx_bytes
-from backend.models import (
-    SCHEMA_VERSION,
-    AssessmentResponse,
-    CanonicalSystemGraph,
-    InformationSystemInput,
+from backend.exporters import (
+    export_pdf_bytes,
+    export_xlsx_bytes,
 )
-from backend.pipeline.stage1_ingest import IngestionError, ingest
+from backend.contracts.common.version import SCHEMA_VERSION
+from backend.contracts.domain.assessment.models.response import AssessmentResponse
+from backend.contracts.domain.graph.models.graph import CanonicalSystemGraph
+from backend.contracts.domain.system.models.input import InformationSystemInput
+from backend.pipeline.stage1_ingest import (
+    IngestionError,
+    ingest,
+)
 from backend.pipeline.stage2_threats import match_threats
 from backend.pipeline.stage3_risk import score_matched_scenarios
 from backend.pipeline.stage4_rtp import (

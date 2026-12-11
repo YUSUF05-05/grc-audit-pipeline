@@ -33,7 +33,9 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from backend.models.schemas import AssessmentResponse, RiskRating, score_to_rating
+from backend.contracts.domain.assessment.models.response import AssessmentResponse
+from backend.contracts.common.models.rating import RiskRating
+from backend.contracts.common.rating import score_to_rating
 
 PathLike = Union[str, Path]
 

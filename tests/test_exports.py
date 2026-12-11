@@ -15,7 +15,7 @@ from backend.exporters import (
     export_xlsx,
     export_xlsx_bytes,
 )
-from backend.models.mock_data import load_mock_assessment
+from backend.fixtures.mock import load_mock_assessment
 
 
 def test_pdf_bytes_are_a_valid_pdf():

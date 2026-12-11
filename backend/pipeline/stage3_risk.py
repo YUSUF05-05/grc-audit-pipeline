@@ -5,19 +5,17 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Sequence
 
-from backend.models.schemas import (
-    AssessmentSummary,
-    Asset,
-    CIARequirement,
-    ExposureLevel,
-    HeatmapCell,
-    HeatmapMatrix,
-    InformationSystemInput,
-    RiskItem,
-    RiskRating,
-    score_to_rating,
-)
-from backend.pipeline.stage2_threats import MatchedThreatScenario
+from backend.contracts.domain.risk.models.summary import AssessmentSummary
+from backend.contracts.domain.system.models.asset import Asset
+from backend.contracts.domain.system.models.cia import CIARequirement
+from backend.contracts.common.models.exposure import ExposureLevel
+from backend.contracts.domain.risk.models.cell import HeatmapCell
+from backend.contracts.domain.risk.models.heatmap import HeatmapMatrix
+from backend.contracts.domain.system.models.input import InformationSystemInput
+from backend.contracts.domain.risk.models.risk import RiskItem
+from backend.contracts.common.models.rating import RiskRating
+from backend.contracts.common.rating import score_to_rating
+from backend.contracts.modules.matching.models.scenario import MatchedThreatScenario
 
 EXPOSURE_TO_BASE_LIKELIHOOD: dict[ExposureLevel, int] = {
     ExposureLevel.INTERNET: 4,

@@ -8,19 +8,17 @@ from pathlib import Path
 import pytest
 import yaml
 
-from backend.models.schemas import (
-    AssessmentResponse,
-    Asset,
-    CIARequirement,
-    ControlFamily,
-    ExposureLevel,
-    InformationSystemInput,
-    RiskRating,
-    score_to_rating,
-)
+from backend.contracts.domain.assessment.models.response import AssessmentResponse
+from backend.contracts.domain.system.models.asset import Asset
+from backend.contracts.domain.system.models.cia import CIARequirement
+from backend.contracts.common.models.family import ControlFamily
+from backend.contracts.common.models.exposure import ExposureLevel
+from backend.contracts.domain.system.models.input import InformationSystemInput
+from backend.contracts.common.models.rating import RiskRating
+from backend.contracts.common.rating import score_to_rating
 from backend.pipeline.stage1_ingest import ingest
+from backend.contracts.modules.matching.models.scenario import MatchedThreatScenario
 from backend.pipeline.stage2_threats import (
-    MatchedThreatScenario,
     match_threats,
     resolve_control_maturity,
 )

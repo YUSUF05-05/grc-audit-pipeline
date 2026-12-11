@@ -10,8 +10,12 @@ from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 from pydantic import ValidationError
 
-from backend.main import app, configure_store
-from backend.models import AssessmentResponse, ExposureLevel
+from backend.main import (
+    app,
+    configure_store,
+)
+from backend.contracts.domain.assessment.models.response import AssessmentResponse
+from backend.contracts.common.models.exposure import ExposureLevel
 from backend.pipeline.stage1_ingest import (
     IngestionError,
     build_system_graph,

@@ -4,97 +4,24 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Literal, Optional
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from backend.models.schemas import (
-    Asset,
-    AssetType,
-    CanonicalSystemGraph,
-    DataFlow,
-    ExposureLevel,
-    InformationSystemInput,
-)
+from backend.contracts.domain.system.models.asset import Asset
+from backend.contracts.common.models.asset import AssetType
+from backend.contracts.domain.graph.models.graph import CanonicalSystemGraph
+from backend.contracts.domain.system.models.flow import DataFlow
+from backend.contracts.common.models.exposure import ExposureLevel
+from backend.contracts.domain.system.models.input import InformationSystemInput
+
+from backend.contracts.modules.matching.models.rule import MappingRule
+from backend.contracts.modules.matching.models.scenario import MatchedThreatScenario
+from backend.contracts.modules.matching.models.threat import ThreatDefinition
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_THREATS_PATH = REPO_ROOT / "knowledge_base" / "threats.yaml"
 DEFAULT_MAPPING_RULES_PATH = REPO_ROOT / "knowledge_base" / "mapping_rules.yaml"
 STANDARD_ASSET_TYPES = frozenset(member.value for member in AssetType)
-
-CIADimension = Literal["C", "I", "A"]
-MatchMode = Literal["per_asset", "per_flow_target", "siem_or_org_fallback"]
-
-
-class ThreatDefinition(BaseModel):
-    """Canonical threat scenario entry loaded from knowledge_base/threats.yaml."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    threat_id: str = Field(..., min_length=1)
-    title: str = Field(..., min_length=1)
-    layer: str = Field(..., min_length=1)
-    scenario_description: str = Field(..., min_length=1)
-    taxonomy_refs: list[str] = Field(..., min_length=1)
-    affected_cia: list[CIADimension] = Field(..., min_length=1)
-    control_family: str = Field(..., min_length=1)
-
-
-class FlowConditions(BaseModel):
-    """Optional data-flow predicates evaluated by a mapping rule."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    weak_auth_keywords: list[str] = Field(default_factory=list)
-    cleartext_protocols: list[str] = Field(default_factory=list)
-    sensitive_data_keywords: list[str] = Field(default_factory=list)
-    requires_outbound_internal_flow: bool = False
-    requires_inbound_cross_zone_flow: bool = False
-
-
-class MappingRule(BaseModel):
-    """Declarative rule mapping IS assets and flows to a ThreatDefinition."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    rule_id: str = Field(..., min_length=1)
-    threat_id: str = Field(..., min_length=1)
-    priority: int = Field(..., ge=1)
-    match_mode: MatchMode = "per_asset"
-    asset_types: list[str] = Field(default_factory=list)
-    asset_keywords: list[str] = Field(default_factory=list)
-    exposures: list[ExposureLevel] = Field(default_factory=list)
-    min_cia: Optional[int] = Field(default=None, ge=1, le=4)
-    max_existing_maturity: Optional[int] = Field(default=None, ge=0, le=4)
-    flow_conditions: Optional[FlowConditions] = None
-    rationale: str = Field(..., min_length=1)
-
-    @field_validator("exposures", mode="before")
-    @classmethod
-    def normalize_exposures(cls, value: object) -> object:
-        """Accept lowercase exposure names matching ExposureLevel."""
-        if isinstance(value, list):
-            return [item.strip().lower() if isinstance(item, str) else item for item in value]
-        return value
-
-
-class MatchedThreatScenario(BaseModel):
-    """Stage 2 output consumed by Stage 3 deterministic ISO 27005 risk scoring."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    threat_id: str = Field(..., min_length=1)
-    threat_title: str = Field(..., min_length=1)
-    layer: str = Field(..., min_length=1)
-    scenario_description: str = Field(..., min_length=1)
-    taxonomy_refs: list[str] = Field(..., min_length=1)
-    affected_cia: list[CIADimension] = Field(..., min_length=1)
-    control_family: str = Field(..., min_length=1)
-    target_asset_ids: list[str] = Field(..., min_length=1)
-    target_asset_label: str = Field(..., min_length=1)
-    matched_rule_id: str = Field(..., min_length=1)
-    match_reasons: list[str] = Field(default_factory=list)
 
 
 def _tokenize(text: str) -> set[str]:

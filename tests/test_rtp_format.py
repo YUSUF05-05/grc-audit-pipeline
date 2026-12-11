@@ -7,12 +7,10 @@ from pathlib import Path
 
 import yaml
 
-from backend.models.schemas import (
-    ControlAuditCard,
-    PriorityLevel,
-    RTPItem,
-    TreatmentDecision,
-)
+from backend.contracts.domain.treatment.models.card import ControlAuditCard
+from backend.contracts.common.models.priority import PriorityLevel
+from backend.contracts.domain.treatment.models.item import RTPItem
+from backend.contracts.common.models.decision import TreatmentDecision
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MOCK_RTP_PATH = REPO_ROOT / "examples" / "mock_rtp_example.json"

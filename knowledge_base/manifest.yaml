@@ -1,0 +1,19 @@
+schema_version: "1.0.0"
+dataset_id: "auditflow-grc"
+version: "1.0.0"
+resources:
+  - resource_id: "threats"
+    path: "threats.yaml"
+    contract:
+      name: "ThreatCatalog"
+      version: "1.0.0"
+  - resource_id: "mapping_rules"
+    path: "mapping_rules.yaml"
+    contract:
+      name: "MappingCatalog"
+      version: "1.0.0"
+  - resource_id: "controls"
+    path: "controls.yaml"
+    contract:
+      name: "ControlCatalog"
+      version: "1.0.0"

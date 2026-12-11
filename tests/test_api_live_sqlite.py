@@ -9,8 +9,11 @@ import pytest
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
-from backend.main import app, configure_store
-from backend.models import AssessmentResponse
+from backend.main import (
+    app,
+    configure_store,
+)
+from backend.contracts.domain.assessment.models.response import AssessmentResponse
 from backend.storage import AssessmentStore
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
