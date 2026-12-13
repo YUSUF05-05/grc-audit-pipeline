@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light;
+  --canvas: #f5f6f8;
+  --paper: #fff;
+  --ink: #161e2c;
+  --muted: #546074;
+  --line: #e0e4eb;
+  --nav: #111827;
+  --accent: #b54322;
+  --accent-strong: #943217;
+  --accent-light: #fcece5;
+  --green: #1b7353;
+  --ease-out: cubic-bezier(.2,.75,.25,1);
+  --ease-surface: cubic-bezier(.22,.8,.25,1);
+  --motion-quick: 160ms;
+  --motion-panel: 380ms;
+  --scroll-track: var(--canvas);
+  --scroll-thumb: #c9bab5;
+  --scroll-thumb-hover: #a58277;
+  --scroll-thumb-active: #885a49;
+  font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:where(button, input, select, a):focus-visible { outline: 2px solid #ba542f; outline-offset: 3px; }
+:where(h1, h2)[tabindex="-1"]:focus { outline: none; }
+a { color: inherit; }
+
+html::-webkit-scrollbar, .table-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track, .table-scroll::-webkit-scrollbar-track { background: var(--scroll-track); }
+html::-webkit-scrollbar-thumb, .table-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: var(--scroll-thumb);
+  background-clip: padding-box;
+}
+html::-webkit-scrollbar-thumb:hover, .table-scroll::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background-color: var(--scroll-thumb-hover);
+}
+html::-webkit-scrollbar-thumb:active, .table-scroll::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background-color: var(--scroll-thumb-active);
+}
+html::-webkit-scrollbar-button, .table-scroll::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+@supports not selector(::-webkit-scrollbar) {
+  html, .table-scroll { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+}
+
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(31px, 4vw, 51px); line-height: 1.12; font-weight: 740; letter-spacing: -.055em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

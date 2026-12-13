@@ -1,0 +1,19 @@
+"""Information system data flows."""
+
+from __future__ import annotations
+
+from pydantic import BaseModel
+from pydantic import ConfigDict
+from pydantic import Field
+
+
+class DataFlow(BaseModel):
+    """Directed communication or data flow between actors and/or assets."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    src: str = Field(..., min_length=1)
+    dst: str = Field(..., min_length=1)
+    protocol: str = Field(..., min_length=1)
+    auth: str = Field(..., min_length=1)
+    data_class: str = Field(..., min_length=1)

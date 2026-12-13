@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>AuditFlow · Assessment workspace</title>
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/layout.css">
+  <link rel="stylesheet" href="/styles/sidebar.css">
+  <link rel="stylesheet" href="/styles/components.css">
+  <link rel="stylesheet" href="/styles/form.css">
+  <link rel="stylesheet" href="/styles/progress.css">
+  <link rel="stylesheet" href="/styles/results.css">
+  <script type="module" src="/worker.js"></script>
+</head>
+<body>
+  <div class="shell" data-sidebar="closed">
+    <div class="sidebar-trigger">
+      <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="sidebar"
+        aria-expanded="false" aria-label="Open workspace navigation">
+        <span class="menu-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="sidebar-scrim" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" inert>
+      <a class="brand" href="/" aria-label="AuditFlow home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>AuditFlow <small>GRC WORKSPACE</small></span>
+      </a>
+      <nav class="workspace" aria-label="Workspace">
+        <button type="button" data-view="form" aria-current="page"><span aria-hidden="true">▤</span> New assessment</button>
+        <button type="button" data-view="progress" disabled><span aria-hidden="true">◷</span> Processing</button>
+        <button type="button" data-view="results" disabled><span aria-hidden="true">▥</span> Results</button>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb">New assessment</strong></div>
+        <span class="top-status" id="top-status">Draft</span>
+      </header>
+      <div class="content">
+        <section id="view-form">
+          <div class="page-heading">
+            <h1 tabindex="-1">New assessment</h1>
+            <p>Describe your information system to assess risks and plan treatment.</p>
+          </div>
+          <div class="workspace-grid">
+            <div class="primary">
+              <div class="dock-space">
+                <nav class="dock" aria-label="Assessment sections">
+                  <div class="tabs" id="steps" role="tablist" aria-label="Assessment sections">
+                    <span class="selection" aria-hidden="true"></span>
+                  </div>
+                </nav>
+              </div>
+              <form id="assessment-form" class="card form-card" novalidate>
+                <div id="form-panel" role="tabpanel">
+                  <div class="form-heading">
+                    <p class="eyebrow" id="step-number"></p>
+                    <h2 id="step-title" tabindex="-1"></h2>
+                    <p id="step-description"></p>
+                  </div>
+                  <div id="fields"></div>
+                </div>
+                <p class="form-error" id="form-error" role="alert" hidden></p>
+                <div class="form-footer">
+                  <button class="button secondary" id="back" type="button" hidden><span aria-hidden="true">←</span> Back</button>
+                  <button class="button primary-button" id="next" type="submit"><span id="next-label">Continue</span><span aria-hidden="true">→</span></button>
+                </div>
+              </form>
+            </div>
+            <aside class="scope card" aria-labelledby="scope-title">
+              <div class="scope-art"><img src="/assets/blueprint.webp" alt="" width="780" height="520"></div>
+              <div class="scope-body">
+                <h2 id="scope-title">Scope overview</h2>
+                <dl>
+                  <div><dt>Organization</dt><dd id="scope-organization">—</dd></div>
+                  <div><dt>Business processes</dt><dd id="scope-processes">0</dd></div>
+                  <div><dt>Assets</dt><dd id="scope-assets">0</dd></div>
+                  <div><dt>Data flows</dt><dd id="scope-flows">0</dd></div>
+                  <div><dt>Existing controls</dt><dd id="scope-controls">0</dd></div>
+                </dl>
+                <div class="scope-progress">
+                  <span id="scope-progress-label"></span>
+                  <progress id="scope-progress" max="5" value="0" aria-label="Assessment sections complete"></progress>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+        <section id="view-progress" hidden>
+          <div class="page-heading"><h1 tabindex="-1">Assessment progress</h1><p id="progress-caption" role="status"></p></div>
+          <div class="card progress-card">
+            <ol id="progress-stages" aria-label="Assessment execution steps"></ol>
+            <p class="form-error" id="job-error" role="alert" hidden></p>
+            <div class="action-row">
+              <button type="button" class="button secondary" id="edit" hidden>Back to assessment</button>
+              <button type="button" class="button primary-button" id="view-result" hidden>View results <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </section>
+        <section id="view-results" hidden>
+          <div class="page-heading results-heading">
+            <div><h1 id="result-title" tabindex="-1">Assessment results</h1><p id="result-caption"></p></div>
+            <div class="action-row">
+              <button type="button" class="button secondary" data-export="pdf">Download PDF <span aria-hidden="true">↓</span></button>
+              <button type="button" class="button primary-button" data-export="xlsx">Download Excel <span aria-hidden="true">↓</span></button>
+            </div>
+          </div>
+          <p class="export-status" id="export-status" role="status" hidden></p>
+          <div class="result-metrics" id="metrics"></div>
+          <div class="card result-card">
+            <nav class="tabs result-tabs" id="result-tabs" role="tablist" aria-label="Assessment results">
+              <span class="selection" aria-hidden="true"></span>
+            </nav>
+            <div id="result-panel" role="tabpanel"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

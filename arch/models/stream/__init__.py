@@ -1,1 +1,0 @@
-"""Stream configuration data."""
