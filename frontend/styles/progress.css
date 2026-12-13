@@ -1,0 +1,10 @@
+.progress-card { max-width: 760px; padding: 28px; }
+.progress-card ol { list-style: none; padding: 0; margin: 0 0 22px; }
+.progress-card li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.stage-mark { width: 29px; height: 29px; display: grid; place-items: center; flex: none; border-radius: 50%; background: #eef1f6; color: var(--muted); font-size: 12px; font-weight: 700; }
+.progress-card [data-state="active"] .stage-mark { background: var(--accent-light); color: var(--accent-strong); animation: pulse 1.8s ease-in-out infinite; }
+.progress-card [data-state="done"] .stage-mark { background: #dbf1e7; color: var(--green); }
+.progress-card [data-state="error"] .stage-mark { background: #f9dbe0; color: #8b2634; }
+.stage-status { margin-left: auto; font-size: 12px; color: var(--muted); text-align: right; }
+.progress-card .form-error { margin-inline: 0; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 5px #f8d9cc; } }

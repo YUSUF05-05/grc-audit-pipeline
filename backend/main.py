@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from backend.exporters import export_pdf_bytes, export_xlsx_bytes
@@ -29,6 +30,7 @@ from backend.pipeline.stage4_rtp import (
 from backend.storage import AssessmentStore
 
 API_VERSION = "0.3.0"
+FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 
 _raw_origins = os.getenv("CORS_ORIGINS", "*").strip()
 _cors_origins = (
@@ -224,3 +226,7 @@ def export_assessment_xlsx(assessment_id: str) -> Response:
             "Content-Disposition": f'attachment; filename="auditflow_{assessment_id}.xlsx"'
         },
     )
+
+
+if (FRONTEND_DIR / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
